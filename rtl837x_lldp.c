@@ -87,6 +87,20 @@ static void lldp_log_warnings(__xdata struct lldp_neighbor *nb) __reentrant
 }
 
 static void lldp_send_ports(uint16_t ttl, uint16_t ports) __reentrant;
+static void lldp_put_string(__xdata char *s, bool html) __reentrant;
+
+static void lldp_log(__xdata struct lldp_neighbor *nb, __code const char *what) __reentrant
+{
+    print_string("LLDP: neighbour ");
+    print_string(what);
+    print_string(" on port ");
+    lldp_put_dec(machine.log_to_phys_port[nb->port], false);
+    print_string(": ");
+    lldp_put_string(nb->sys_name, false);
+    print_string(" (");
+    lldp_put_string(nb->port_id, false);
+    print_string(")\n");
+}
 
 void lldp_init(void) __banked
 {
@@ -121,6 +135,8 @@ void lldp_tick(void) __banked
             lldp_nb[i].ttl--;
         else
             lldp_nb[i].ttl = 0;
+        if (!lldp_nb[i].ttl)
+            lldp_log(&lldp_nb[i], "expired");
     }
 
     links &= lldp_logical_port_status;
@@ -574,17 +590,24 @@ bool lldp_receive(void) __banked __reentrant
 
     nb = lldp_find();
     if (!lldp_tmp.ttl) {
-        if (nb)
+        if (nb) {
+            lldp_log(nb, "gone");
             nb->ttl = 0;
+        }
         return true;
     }
     lldp_tmp.warn = nb ? nb->warn : 0;
-    if (!nb) {
+    type = !nb;    // a new neighbour, until type holds the warnings below
+    if (type) {
         nb = lldp_slot();
-        if (!nb->ttl)
+        if (nb->ttl)
+            lldp_log(nb, "evicted");
+        else
             lldp_new |= (uint16_t)1 << lldp_tmp.port;
     }
     memcpy(nb, &lldp_tmp, sizeof(lldp_tmp));
+    if (type)
+        lldp_log(nb, "found");
     type = lldp_warnings(nb);
     if (type != nb->warn) {
         nb->warn = type;
