@@ -106,7 +106,7 @@
 #define LLDP_WARN_AGG 0x02
 #define LLDP_WARN_DUPLICATE 0x04
 #define PORT_MAX_LEN_MASK 0x3fff
-#define LLDP_NB_JSON_LENGTH 226	/* separator + worst-case neighbour entry in /lldp.json */
+#define LLDP_NB_JSON_LENGTH 238	/* separator + worst-case neighbour entry in /lldp.json */
 
 struct lldp_neighbor {
     uint8_t port;		/* logical ingress port */
@@ -124,7 +124,10 @@ struct lldp_neighbor {
     uint8_t agg;		/* 802.3 Link Aggregation status, LLDP_AGG_* bits */
     uint8_t warn;		/* LLDP_WARN_* bits as of the last frame */
     uint16_t ttl;		/* seconds until the entry expires, 0 = free slot */
+    uint16_t seen;		/* lldp_uptime_s when the last frame arrived */
 };
+
+extern __xdata uint16_t lldp_uptime_s;
 
 extern __xdata struct lldp_neighbor lldp_nb[LLDP_NB_MAX];
 

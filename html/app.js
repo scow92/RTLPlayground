@@ -182,6 +182,8 @@ var LANG = {
         lldp_w_lag: "LAG only on one side",
         lldp_w_dup: "same neighbour on another port",
         lldp_nb_ttl: "TTL",
+        lldp_nb_seen: "Last seen",
+        lldp_s_ago: "{s} s ago",
         st_title: "Port statistics",
         st_h: "totals since boot",
         st_txg: "TX good",
@@ -4633,6 +4635,9 @@ function lldpLoad() {
                 }));
             });
             tr.insertCell().textContent = n.ttl;
+            tr.insertCell().textContent = t("lldp_s_ago", {
+                s: n.age
+            });
         });
     });
 }

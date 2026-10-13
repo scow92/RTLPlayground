@@ -735,6 +735,7 @@ class Handler(SimpleHTTPRequestHandler):
                     "agg": 1,
                     "warn": 3,
                     "ttl": 117,
+                    "age": 3,
                 }
             ],
         }
