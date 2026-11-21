@@ -27,7 +27,10 @@ BUILDDIR = build
 TESTS = $(BUILDDIR)/test_cmd_editor \
         $(BUILDDIR)/test_port_tables \
         $(BUILDDIR)/test_page_json \
+        $(BUILDDIR)/test_page_poe \
+        $(BUILDDIR)/test_page_poe_none \
         $(BUILDDIR)/test_httpd_tx \
+        $(BUILDDIR)/test_httpd_poe \
         $(BUILDDIR)/test_tick_gate \
         $(BUILDDIR)/test_health_idle \
         $(BUILDDIR)/test_timer \
@@ -79,6 +82,11 @@ $(BUILDDIR)/test_nic_rx: test_nic_rx.c $(SRCROOT)/rtl837x_nic.c $(SRCROOT)/rtl83
 $(BUILDDIR)/test_page_json: test_page_json.c $(TABLE_ENV) hw_mock.h | $(BUILDDIR)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
+# /poe.json and the information.json "poe" flag, with and without a PoE controller.
+$(BUILDDIR)/test_page_poe: CFLAGS += -DMACHINE_POE_CHIP=RTL8238C
+$(BUILDDIR)/test_page_poe $(BUILDDIR)/test_page_poe_none: test_page_poe.c $(TABLE_ENV) hw_mock.h | $(BUILDDIR)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
+
 # rtl837x_lacp.c is compiled UNMODIFIED from the firmware tree.
 $(BUILDDIR)/test_lacp: test_lacp.c $(SRCROOT)/rtl837x_lacp.c $(SRCROOT)/timer.c | $(BUILDDIR)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -95,6 +103,11 @@ $(BUILDDIR)/test_httpd_tx: test_httpd_tx.c $(SRCROOT)/httpd/httpd.c $(SRCROOT)/u
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 # the login sessions httpd.c calls into
 $(BUILDDIR)/test_httpd_tx: $(SRCROOT)/httpd/sessions.c
+
+# The same bench on a PoE build, for the request path of /poe.json.
+$(BUILDDIR)/test_httpd_poe: CFLAGS += -DMACHINE_POE_CHIP=RTL8238C
+$(BUILDDIR)/test_httpd_poe: test_httpd_tx.c $(SRCROOT)/httpd/httpd.c $(SRCROOT)/uip/uip.c $(SRCROOT)/timer.c $(SRCROOT)/sessions.c | $(BUILDDIR)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 # CPU VLAN initialization with full and reduced user-port ranges.
 $(BUILDDIR)/test_cpu_vlan_restricted: CFLAGS += -DMACHINE_MAX_PORT=7

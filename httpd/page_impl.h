@@ -38,6 +38,8 @@ void send_stp(void) __banked;
 void send_lldp(void);
 void send_stp_counters(void) __banked;
 void send_vlanlist(void);
+/* /poe.json, defined only when the machine has PoE (POE_PRESENT) */
+void send_poe(void);
 
 /*  Convert only the lower nibble to ascii HEX char.
     For convenience the upper nibble is masked out.

@@ -28,6 +28,13 @@
 #pragma codeseg BANK1
 #pragma constseg BANK1
 
+/* information.json "poe": whether this build serves /poe.json */
+#ifdef POE_PRESENT
+#define INFO_POE "true"
+#else
+#define INFO_POE "false"
+#endif
+
 extern __code const struct machine machine;
 extern __xdata uint8_t outbuf[TCP_OUTBUF_SIZE];
 extern __xdata uint16_t slen;
@@ -265,9 +272,39 @@ void send_basic_info(void)
 			send_sfp_info(1);
 		}
 	}
-	char_to_html('"');
-	char_to_html('}');
+	str_code_to_html("\"," JSONQUOTE("poe") ":" INFO_POE "}");
 }
+
+
+#ifdef POE_PRESENT
+/* /poe.json: one object per PoE port, in port order, from the driver's
+ * chip-agnostic status (poe/poe.h). Read-only: poe_get_port() only reads the
+ * controller, the same as `poe show`. */
+void send_poe(void)
+{
+	slen = strtox(outbuf, HTTP_RESPONSE_JSON);
+	char_to_html('[');
+	for (poe_port_num = 0; poe_port_num < MACHINE_NUM_RJ45; poe_port_num++) {
+		poe_get_port();
+		if (poe_port_num)
+			char_to_html(',');
+		str_code_to_html("{" JSONQUOTE("port") ":");
+		itoa_html(poe_port_num + 1);
+		str_code_to_html("," JSONQUOTE("admin") ":");
+		itoa_html(poe_st_admin);
+		str_code_to_html("," JSONQUOTE("on") ":");
+		itoa_html(poe_st_on);
+		str_code_to_html("," JSONQUOTE("class") ":");
+		itoa_html(poe_st_class);
+		str_code_to_html("," JSONQUOTE("v") ":");
+		itoa_html(poe_st_volt);
+		str_code_to_html("," JSONQUOTE("ma") ":");
+		itoa16_html(poe_st_ma);
+		char_to_html('}');
+	}
+	char_to_html(']');
+}
+#endif
 
 void send_vlan(uint16_t vlan)
 {

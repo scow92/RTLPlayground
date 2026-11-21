@@ -29,6 +29,7 @@
 #include "rtl837x_flash.h"
 #include "page_impl.h"
 #include "html_data.h"
+#include "machine.h"	/* POE_PRESENT in the test_httpd_poe build */
 
 /* Private to uip.c, and the client needs them to build segments. */
 #define TCP_FIN 0x01
@@ -200,6 +201,19 @@ void send_stp(void) { }
 void send_stp_counters(void) { }
 void send_vlanlist(void) { }
 void send_lldp(void) {}
+#ifdef POE_PRESENT
+/* test_page_poe checks the generator; here only whether the request gets to it */
+static int poe_calls;
+void send_poe(void)
+{
+	extern uint16_t slen;
+	extern uint8_t outbuf[];
+
+	poe_calls++;
+	slen = strtox(outbuf, "HTTP/1.1 200 OK\r\nConnection: close\r\n"
+		      "Content-Type: application/json\r\n\r\n[{\"port\":1}]");
+}
+#endif
 
 extern uint8_t authenticated;
 extern char session_id[];
@@ -1387,6 +1401,56 @@ static void scenario_post_path_without_separator(void)
 	      "POST path without separator: the request is refused");
 }
 
+/* /poe.json sits behind the session check of every non-file route; a build
+ * without PoE has no such route. */
+static void scenario_poe_json(void)
+{
+	static const char with_cookie[] =
+		"GET /poe.json HTTP/1.1\r\n"
+		"Host: sw\r\n"
+		"Cookie: session=0123456789ab\r\n"
+		"\r\n";
+#ifdef POE_PRESENT
+	static const char without_cookie[] =
+		"GET /poe.json HTTP/1.1\r\n"
+		"Host: sw\r\n"
+		"\r\n";
+	static const char stale_cookie[] =
+		"GET /poe.json HTTP/1.1\r\n"
+		"Host: sw\r\n"
+		"Cookie: session=ba5eba11ba5e\r\n"
+		"\r\n";
+
+	session_start(MSS_FULL);
+	strcpy(session_id, "0123456789ab");
+	poe_calls = 0;
+	client_send(TCP_ACK | TCP_PSH, without_cookie, (int)strlen(without_cookie));
+	CHECK(stream_contains("HTTP/1.1 401 Unauthorized\r\n") && poe_calls == 0,
+	      "/poe.json without a session: 401, the PSE is not read");
+
+	session_start(MSS_FULL);
+	strcpy(session_id, "0123456789ab");
+	poe_calls = 0;
+	client_send(TCP_ACK | TCP_PSH, stale_cookie, (int)strlen(stale_cookie));
+	CHECK(stream_contains("HTTP/1.1 401 Unauthorized\r\n") && poe_calls == 0,
+	      "/poe.json with an unknown session: 401, the PSE is not read");
+
+	session_start(MSS_FULL);
+	strcpy(session_id, "0123456789ab");
+	poe_calls = 0;
+	client_send(TCP_ACK | TCP_PSH, with_cookie, (int)strlen(with_cookie));
+	CHECK(stream_contains("HTTP/1.1 200 OK\r\n") && stream_contains("[{\"port\":1}]")
+	      && poe_calls == 1,
+	      "/poe.json with a session: answered by send_poe(), once");
+#else
+	session_start(MSS_FULL);
+	strcpy(session_id, "0123456789ab");
+	client_send(TCP_ACK | TCP_PSH, with_cookie, (int)strlen(with_cookie));
+	CHECK(stream_contains("HTTP/1.1 404 Not found\r\n"),
+	      "/poe.json on a build without PoE: 404");
+#endif
+}
+
 static void scenario_get_header_timeout(void)
 {
 	static const char partial[] =
@@ -1763,6 +1827,7 @@ int main(int argc, char **argv)
 	scenario_split_get_header_terminator();
 	scenario_fragmented_get_without_cookie();
 	scenario_post_path_without_separator();
+	scenario_poe_json();
 	scenario_get_header_timeout();
 	scenario_oversized_get_header();
 	scenario_split_method_names();
