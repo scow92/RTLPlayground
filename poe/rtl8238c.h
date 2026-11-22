@@ -12,7 +12,7 @@
 #define PSE_REG_RESET		0x1a
 #define PSE_REG_TYPE		0x1b
 #define PSE_REG_MEAS		0x30	/* + 4 * ch: bits 0-15 current, bits 16-30 voltage */
-#define PSE_REG_CHIPSET		0xe8	/* 2: the 8028-byte image (RTL8238C) */
+#define PSE_REG_CHIPSET		0xe8	/* 2: the 8028-byte image, else the 21164-byte one */
 #define PSE_REG_ARM		0xec	/* control/status of the download */
 #define PSE_REG_DOWNLOAD	0xf4	/* the image goes here in one write */
 
@@ -31,6 +31,12 @@ struct poe_cfg {
  * linked into BANK3 together with the driver. */
 extern __code const uint8_t poe_firmware[];
 extern __code const uint16_t poe_firmware_len;
+
+/* The stock firmware's second image, for chips whose register 0xe8 does not
+ * read 2. BANK3 has no room for it, so it is linked into BANK4 and the driver
+ * reads it through these banked functions (rtl8238c_image_b.c). */
+uint16_t poe_image_b_len(void) __banked;
+uint8_t poe_image_b_byte(uint16_t i) __banked;
 extern __code const struct poe_cfg poe_cfg;
 
 #endif

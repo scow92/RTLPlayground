@@ -16,10 +16,15 @@
  *   - Reset: 0x20 to 0x1a, wait, every channel off.
  *   - Arm: 03 00 00 00 to 0xec, wait, read 0xec; if bit 2 is clear,
  *     00 00 20 39 to 0x18, wait, 03 00 00 00 to 0xec again.
- *   - 0xe8 reads 2 when the chip wants the 8028-byte image, the one
- *     poe_extract takes for RTL8238C.
+ *   - 0xe8 says which image the chip wants: the 8028-byte one (poe_extract's
+ *     RTL8238C) when it reads 2, the 21164-byte one (poe_extract's RTL8238B)
+ *     for any other value. That is the vendor firmware's own choice (seen in
+ *     the KP-9000-9XHPML-X-AC V1.1 stock V100.9.9.1.7: a 32-bit compare with
+ *     2, then length 0x1f5c or 0x52ac), and units of one model come with
+ *     either chip: one reads 2, another reads 1 (register 0x1b 0x39).
  *   - The whole image to 0xf4 in one I2C write; the vendor firmware ignores
- *     the ACKs of the data bytes. Wait, read 0xec: bit 5 set = accepted.
+ *     the ACKs of the data bytes. Wait, read 0xec: bit 5 set = accepted. The
+ *     driver reads it again for up to half a second before giving up.
  *   - Channel on/off: 2-bit mode field in register 0x12 (3 = on) and the
  *     enable bit in 0x14, both read-modify-write of the 4-byte blocks.
  *
@@ -61,6 +66,7 @@ static __xdata uint8_t i2c_low;
 static __xdata uint8_t i2c_ea;
 static __xdata uint8_t i2c_busy;
 static __xdata uint8_t pse_buf[4];
+static __xdata uint8_t pse_img_b;	// 1: the chip wants the 21164-byte image
 // Parameters of the register access functions; kept in xdata because the
 // 8051 overlay segment has no room for more function parameters.
 static __xdata uint8_t pse_dev_a;
@@ -358,17 +364,24 @@ void poe_get_port(void) __banked
 
 /* --- Image download --- */
 
-// poe_firmware[] to register 0xf4 in one transfer. Data bytes without an ACK
-// don't stop it, as in the vendor firmware.
+// The image the chip asked for to register 0xf4 in one transfer. Data bytes
+// without an ACK don't stop it, as in the vendor firmware. The 21164-byte image
+// is in BANK4 and comes one byte per banked call.
 static bool pse_write_image(void)
 {
-	__xdata uint16_t i;
+	__xdata uint16_t i, len;
 
 	pse_at(poe_cfg.i2c_dev_addr_base, PSE_REG_DOWNLOAD);
 	if (!pse_begin())
 		return false;
-	for (i = 0; i < poe_firmware_len; i++)
-		i2c_write_byte(poe_firmware[i]);
+	if (pse_img_b) {
+		len = poe_image_b_len();
+		for (i = 0; i < len; i++)
+			i2c_write_byte(poe_image_b_byte(i));
+	} else {
+		for (i = 0; i < poe_firmware_len; i++)
+			i2c_write_byte(poe_firmware[i]);
+	}
 	i2c_stop();
 	return true;
 }
@@ -377,6 +390,7 @@ static bool poe_chip_init(void)
 {
 	__xdata uint8_t base = poe_cfg.i2c_dev_addr_base;
 	__xdata uint8_t port;
+	__xdata uint8_t tries;
 
 	if (!i2c_setup())
 		return false;
@@ -417,21 +431,31 @@ static bool poe_chip_init(void)
 		pse_write(4);
 	}
 
-	// The chip says which image it wants; only the 8028-byte one is linked in
+	// The chip says which image it wants: 2 the 8028-byte one, anything else
+	// the 21164-byte one, as the vendor firmware decides
 	pse_at(base, PSE_REG_CHIPSET);
-	pse_read();
-	if (pse_buf[0] != 2 || pse_buf[1] || pse_buf[2] || pse_buf[3]) {
-		print_string("0xe8=0x");
-		print_byte(pse_buf[0]);
-		print_string(" wants another image, ");
+	if (!pse_read()) {
+		print_string("no answer at 0xe8, ");
 		return false;
 	}
+	print_string("0xe8=0x");
+	print_byte(pse_buf[0]);
+	pse_img_b = pse_buf[0] != 2 || pse_buf[1] || pse_buf[2] || pse_buf[3];
+	print_string(", image ");
+	itoa_short(pse_img_b ? poe_image_b_len() : poe_firmware_len);
+	print_string(" bytes, ");
 
 	if (!pse_write_image())
 		return false;
-	delay(2);
-	pse_at(base, PSE_REG_ARM);
-	pse_read();
+	// Accepted when bit 5 of 0xec is set; the first read is the one the
+	// 8028-byte image has always passed, the later ones give the chip time
+	for (tries = 0; tries < 50; tries++) {
+		delay(2);
+		pse_at(base, PSE_REG_ARM);
+		pse_read();
+		if (pse_buf[0] & 0x20)
+			break;
+	}
 	if (!(pse_buf[0] & 0x20)) {
 		print_string("status 0x");
 		print_byte(pse_buf[0]);
@@ -448,9 +472,7 @@ static bool poe_chip_init(void)
 
 void poe_bringup(void) __banked
 {
-	print_string("\nPoE: loading RTL8238C firmware (");
-	itoa_short(poe_firmware_len);
-	print_string(" bytes): ");
+	print_string("\nPoE: loading RTL8238C firmware: ");
 
 	if (poe_chip_init())
 		print_string("ok, all ports on\n");

@@ -134,8 +134,15 @@ POE_FW_SRC := $(POE_FW_DIR)/poe_fw_$(MACHINE_POE_CHIP)_$(MACHINE).c
 
 # Driver source list per controller. A value without an entry fails the build
 # rather than silently producing a firmware without PoE support.
-POE_CHIP_SRCS_RTL8238C := poe/rtl8238c.c
+POE_CHIP_SRCS_RTL8238C := poe/rtl8238c.c poe/rtl8238c_image_b.c
 POE_CHIP_SRCS := $(POE_CHIP_SRCS_$(MACHINE_POE_CHIP))
+
+# The RTL8238C driver also sends the stock firmware's second image, to chips
+# whose register 0xe8 does not read 2. It goes into BANK4 (see
+# poe/rtl8238c_image_b.c).
+ifeq ($(MACHINE_POE_CHIP),RTL8238C)
+POE_FW_B_SRC := $(POE_FW_DIR)/poe_fw_RTL8238B_$(MACHINE).c
+endif
 ifeq ($(POE_CHIP_SRCS),)
 $(error MACHINE_POE_CHIP=$(MACHINE_POE_CHIP) has no driver in poe/)
 endif
@@ -292,7 +299,7 @@ SRCS += \
 	uip/uip-fw.c \
 	uip/uip-neighbor.c \
 	uip/uip-split.c
-SRCS += $(POE_SRCS) $(POE_FW_SRC)
+SRCS += $(POE_SRCS) $(POE_FW_SRC) $(POE_FW_B_SRC)
 
 OBJS = ${SRCS:%.c=$(BUILDDIR)/%.rel}
 MACHINE_OBJ = $(BUILDDIR)/$(MACHINE_SRC:.c=.rel)
@@ -352,6 +359,13 @@ $(POE_FW_SRC): $(POE_STOCK_FW) tools/poe_extract.c | tools
 	@mkdir -p $(dir $@)
 	@echo "Extracting $(MACHINE_POE_CHIP) PSE firmware to $@"
 	tools/$(BUILDDIR)/poe_extract -i $(POE_STOCK_FW) -c $(MACHINE_POE_CHIP) -o $@
+
+ifneq ($(POE_FW_B_SRC),)
+$(POE_FW_B_SRC): $(POE_STOCK_FW) tools/poe_extract.c | tools
+	@mkdir -p $(dir $@)
+	@echo "Extracting the second PSE firmware to $@"
+	tools/$(BUILDDIR)/poe_extract -i $(POE_STOCK_FW) -c RTL8238B -s poe_firmware_b -b BANK4 -o $@
+endif
 endif
 
 clean: $(SUBDIRSCLEAN)

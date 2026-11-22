@@ -34,6 +34,10 @@
  * what is left of the vendor image, or when the checksum does not match,
  * rather than guessing which match is meant.
  *
+ * The array is named poe_firmware and placed in BANK3 unless -s and -b say
+ * otherwise; the RTL8238C driver takes the second image as poe_firmware_b in
+ * BANK4, where there is room for it.
+ *
  * The output is generated vendor firmware: it stays in the build tree (see
  * .gitignore) and must not be committed.
  */
@@ -70,12 +74,17 @@ struct container {
 
 static const struct image images[] = {
 	{ "RTL8238C", { 0x00, 0x00, 0x39, 0x82, 0x0b, 0x00 }, "load 8238C pse image" },
+	/* The vendor firmware's other image: it sends this one when the chip's
+	 * register 0xe8 does not read 2 (see poe/rtl8238c.c). */
+	{ "RTL8238B", { 0x00, 0x00, 0x39, 0x82, 0x0f, 0x00 }, "load 8238B pse image" },
 };
 
 struct arguments {
 	const char *input;
 	const char *chip;
 	const char *output;
+	const char *symbol;	/* array name, default poe_firmware */
+	const char *bank;	/* code bank, default BANK3 */
 };
 
 static char doc[] =
@@ -86,12 +95,16 @@ static struct argp_option options[] = {
 	{ .name = "input",  .key = 'i', .arg = "FILE",
 	  .doc = "Vendor switch firmware image to read" },
 	{ .name = "chip",   .key = 'c', .arg = "CHIP",
-	  .doc = "PSE chip named by MACHINE_POE_CHIP (RTL8238C)" },
+	  .doc = "Image to extract: RTL8238C or RTL8238B" },
+	{ .name = "symbol", .key = 's', .arg = "NAME",
+	  .doc = "Name of the generated array (default poe_firmware); its length is NAME_len" },
+	{ .name = "bank",   .key = 'b', .arg = "BANK",
+	  .doc = "Code bank of the array (default BANK3)" },
 	{ .name = "output", .key = 'o', .arg = "FILE",
 	  .doc = "Write the generated C source here" },
 	{ 0 }
 };
-const char *argp_program_version = "poe_extract 0.3";
+const char *argp_program_version = "poe_extract 0.4";
 
 
 static error_t parse_opt(int key, char *arg, struct argp_state *state)
@@ -107,6 +120,12 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
 		break;
 	case 'o':
 		arguments->output = arg;
+		break;
+	case 's':
+		arguments->symbol = arg;
+		break;
+	case 'b':
+		arguments->bank = arg;
 		break;
 	default:
 		return ARGP_ERR_UNKNOWN;
@@ -278,8 +297,22 @@ static int parse_container(const char *name, const char *chip, const uint8_t *da
 }
 
 
+/* A C identifier, so -s and -b cannot put anything else into the source. */
+static bool is_identifier(const char *s)
+{
+	if (!*s || (*s >= '0' && *s <= '9'))
+		return false;
+	for (; *s; s++)
+		if (!((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z')
+		      || (*s >= '0' && *s <= '9') || *s == '_'))
+			return false;
+	return true;
+}
+
+
 static int write_c(const char *path, const char *input, const struct image *img,
-		   size_t offset, const uint8_t *data, const struct container *ctr)
+		   size_t offset, const uint8_t *data, const struct container *ctr,
+		   const char *symbol, const char *bank)
 {
 	char tmp[4096];
 	FILE *out;
@@ -307,15 +340,15 @@ static int write_c(const char *path, const char *input, const struct image *img,
 		" * the build generates it from stock_fw/<machine>.bin.\n"
 		" */\n\n"
 		"#include <stdint.h>\n\n"
-		"/* Must share a bank with the driver that reads it: the 8051 address\n"
-		" * space selects the code bank at runtime, and the driver's banked calls\n"
-		" * leave PSBANK on this bank. */\n"
-		"#pragma codeseg BANK3\n"
-		"#pragma constseg BANK3\n\n"
-		"__code const uint8_t poe_firmware[] = {\n",
+		"/* Must share a bank with the code that reads it: the 8051 address\n"
+		" * space selects the code bank at runtime, and banked calls leave\n"
+		" * PSBANK on the bank of the function that runs. */\n"
+		"#pragma codeseg %s\n"
+		"#pragma constseg %s\n\n"
+		"__code const uint8_t %s[] = {\n",
 		input, img->chip, ctr->size, offset,
 		ctr->section[0], ctr->section[1], ctr->section[2], ctr->section[3],
-		ctr->sections, img->vendor_action);
+		ctr->sections, img->vendor_action, bank, bank, symbol);
 
 	for (uint32_t i = 0; i < ctr->size; i++) {
 		if (!(i % 12))
@@ -329,8 +362,8 @@ static int write_c(const char *path, const char *input, const struct image *img,
 
 	fprintf(out,
 		"};\n\n"
-		"__code const uint16_t poe_firmware_len = %u;\n",
-		ctr->size);
+		"__code const uint16_t %s_len = %u;\n",
+		symbol, ctr->size);
 
 	if (fclose(out)) {
 		perror(tmp);
@@ -360,8 +393,17 @@ int main(int argc, char **argv)
 	argp_parse(&argp, argc, argv, 0, &index, &arguments);
 
 	if (!arguments.input || !arguments.chip || !arguments.output) {
-		fprintf(stderr, "usage: %s -i <vendor image> -c <chip> -o <output.c>\n",
+		fprintf(stderr, "usage: %s -i <vendor image> -c <chip> -o <output.c> [-s <symbol>] [-b <bank>]\n",
 			argv[0]);
+		return 2;
+	}
+
+	if (!arguments.symbol)
+		arguments.symbol = "poe_firmware";
+	if (!arguments.bank)
+		arguments.bank = "BANK3";
+	if (!is_identifier(arguments.symbol) || !is_identifier(arguments.bank)) {
+		fprintf(stderr, "symbol and bank must be C identifiers\n");
 		return 2;
 	}
 
@@ -388,7 +430,8 @@ int main(int argc, char **argv)
 	       img->chip, offset, ctr.size, ctr.section[0], ctr.section[1],
 	       ctr.section[2], ctr.section[3]);
 
-	ret = write_c(arguments.output, arguments.input, img, offset, data, &ctr);
+	ret = write_c(arguments.output, arguments.input, img, offset, data, &ctr,
+		      arguments.symbol, arguments.bank);
 	free(data);
 	return ret;
 }
