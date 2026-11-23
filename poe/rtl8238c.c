@@ -283,21 +283,25 @@ static void pse_port(uint8_t port)
 }
 
 // Mode field (reg 0x12) and enable bit (reg 0x14) of one port, as the vendor
-// firmware's per-port setter does
+// firmware's per-port setter does. A read without an answer leaves ff in
+// pse_buf, which must not be written back: that would switch on the other
+// channels of this address.
 static void pse_port_cfg(uint8_t port, uint8_t on)
 {
 	__xdata uint8_t o = on;
 
 	pse_port(port);
 	pse_at(pse_dev_p, PSE_REG_STATUS);
-	pse_read();
+	if (!pse_read())
+		return;
 	pse_buf[2] &= ~(0x03 << (pse_ch_p << 1));
 	if (o)
 		pse_buf[2] |= 0x03 << (pse_ch_p << 1);
 	pse_write(4);
 
 	pse_at(pse_dev_p, PSE_REG_ENABLE);
-	pse_read();
+	if (!pse_read())
+		return;
 	pse_buf[0] &= ~(0x01 << pse_ch_p);
 	if (o)
 		pse_buf[0] |= 0x01 << pse_ch_p;
@@ -448,15 +452,15 @@ static bool poe_chip_init(void)
 	if (!pse_write_image())
 		return false;
 	// Accepted when bit 5 of 0xec is set; the first read is the one the
-	// 8028-byte image has always passed, the later ones give the chip time
+	// 8028-byte image has always passed, the later ones give the chip time.
+	// A read without an answer leaves ff in pse_buf, so it never counts.
 	for (tries = 0; tries < 50; tries++) {
 		delay(2);
 		pse_at(base, PSE_REG_ARM);
-		pse_read();
-		if (pse_buf[0] & 0x20)
+		if (pse_read() && (pse_buf[0] & 0x20))
 			break;
 	}
-	if (!(pse_buf[0] & 0x20)) {
+	if (tries == 50) {
 		print_string("status 0x");
 		print_byte(pse_buf[0]);
 		print_string(", ");
