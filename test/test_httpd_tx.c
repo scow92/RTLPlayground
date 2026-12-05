@@ -1448,6 +1448,55 @@ static void scenario_post_path_without_separator(void)
 	      "POST path without separator: the request is refused");
 }
 
+/* POST /logout (the Log out button sends the body "1") ends only the session
+ * its cookie names: 302 to the login page
+ * with an expired cookie, its slot freed, another browser's slot kept. Without
+ * a session there is nothing to end. */
+static void scenario_logout(void)
+{
+	static const char logout[] =
+		"POST /logout HTTP/1.1\r\n"
+		"Cookie: session=0123456789ab\r\n"
+		"Content-Length: 1\r\n"
+		"Content-Type: text/plain\r\n"
+		"\r\n"
+		"1";
+	static const char logout_without_cookie[] =
+		"POST /logout HTTP/1.1\r\n"
+		"Content-Length: 1\r\n"
+		"Content-Type: text/plain\r\n"
+		"\r\n"
+		"1";
+	char *slot1 = session_id + 13;	/* SESSION_ID_LENGTH + 1 */
+
+	session_start(MSS_FULL);
+	strcpy(session_id, "0123456789ab");
+	strcpy(slot1, "ba5eba11ba5e");
+	last_session_use[0] = fake_now;
+	last_session_use[1] = fake_now;
+	client_send(TCP_ACK | TCP_PSH, logout, (int)strlen(logout));
+	CHECK(stream_contains("HTTP/1.1 302 Found\r\n") && stream_contains("Location: login.html\r\n"),
+	      "logout: redirected to the login page");
+	CHECK(stream_contains("Set-Cookie: session=; Max-Age=0;"),
+	      "logout: the cookie is expired");
+	CHECK(session_id[0] == '\0',
+	      "logout: the session of the cookie is freed");
+	CHECK(strcmp(slot1, "ba5eba11ba5e") == 0,
+	      "logout: another browser's session stays");
+
+	session_start(MSS_FULL);
+	strcpy(session_id, "0123456789ab");
+	strcpy(slot1, "ba5eba11ba5e");
+	last_session_use[0] = fake_now;
+	last_session_use[1] = fake_now;
+	client_send(TCP_ACK | TCP_PSH, logout_without_cookie, (int)strlen(logout_without_cookie));
+	CHECK(stream_contains("HTTP/1.1 401 Unauthorized\r\n"),
+	      "logout without a session: 401");
+	CHECK(strcmp(session_id, "0123456789ab") == 0 && strcmp(slot1, "ba5eba11ba5e") == 0,
+	      "logout without a session: every session stays");
+	slot1[0] = '\0';
+}
+
 /* /poe.json sits behind the session check of every non-file route; a build
  * without PoE has no such route. */
 static void scenario_poe_json(void)
@@ -1876,6 +1925,7 @@ int main(int argc, char **argv)
 	scenario_split_get_header_terminator();
 	scenario_fragmented_get_without_cookie();
 	scenario_post_path_without_separator();
+	scenario_logout();
 	scenario_poe_json();
 	scenario_get_header_timeout();
 	scenario_oversized_get_header();
