@@ -110,7 +110,7 @@ $(BUILDDIR)/test_httpd_tx: $(SRCROOT)/httpd/sessions.c
 
 # The same bench on a PoE build, for the request path of /poe.json.
 $(BUILDDIR)/test_httpd_poe: CFLAGS += -DMACHINE_POE_CHIP=RTL8238C
-$(BUILDDIR)/test_httpd_poe: test_httpd_tx.c $(SRCROOT)/httpd/httpd.c $(SRCROOT)/uip/uip.c $(SRCROOT)/timer.c $(SRCROOT)/sessions.c | $(BUILDDIR)
+$(BUILDDIR)/test_httpd_poe: test_httpd_tx.c $(SRCROOT)/httpd/httpd.c $(SRCROOT)/uip/uip.c $(SRCROOT)/timer.c $(SRCROOT)/httpd/sessions.c | $(BUILDDIR)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 # CPU VLAN initialization with full and reduced user-port ranges.
