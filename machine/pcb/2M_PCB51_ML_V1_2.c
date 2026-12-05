@@ -14,7 +14,7 @@ __code const struct machine machine = {
 	.reset_pin = GPIO48_I2C_SCL1,
 	// Factory MAC (the one on the label), in its own flash sector
 	.mac_flash_offset = 0x1FC000,
-	.high_leds = { .mux = LED_27 | LED_29, .enable = LED_28_SYS | LED_29 },
+	.high_leds = { .mux = LED_27 | LED_28_SYS | LED_29, .enable = LED_28_SYS | LED_29 },
 	.port_led_set = { 0, 0, 0, 0, 0, 0, 0, 0, 1},
 	.led_sets = {
 		{
