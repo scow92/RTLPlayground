@@ -71,7 +71,10 @@ endif
 
 MACHINE_INIT_DEFAULT := machine/default_machine_init.c
 ifneq ($(strip $(MACHINE_SRC)),)
-MACHINE_HAS_CUSTOM_INIT := $(shell grep -q 'MACHINE_CUSTOM_INIT' $(MACHINE_SRC) 2>/dev/null && echo yes)
+# A PCB variant such as <PCB>__POE.c includes the PCB source it builds on, so
+# look for the custom init in that file too.
+MACHINE_SRC_INCLUDED := $(addprefix $(dir $(MACHINE_SRC)),$(shell sed -n 's/^[[:space:]]*\#[[:space:]]*include[[:space:]]*"\([^"]*\.c\)".*/\1/p' $(MACHINE_SRC) 2>/dev/null))
+MACHINE_HAS_CUSTOM_INIT := $(shell grep -q 'MACHINE_CUSTOM_INIT' $(MACHINE_SRC) $(MACHINE_SRC_INCLUDED) 2>/dev/null && echo yes)
 ifeq ($(MACHINE_HAS_CUSTOM_INIT),)
 	MACHINE_INIT_SRC := $(MACHINE_INIT_DEFAULT)
 endif
