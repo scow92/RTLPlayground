@@ -46,6 +46,8 @@ l2_entries = [
 
 state = {
     "lldp_enabled": False,
+    # PoE admin state of the RJ45 ports 1-4; ports 1 and 2 have a powered device
+    "poe_admin": {1: True, 2: True, 3: True, 4: True},
     "vlans": {
         1: {"active": True, "name": "", "untagged":[3,4,5,6,7,8], "tagged":[], "pvid":[3,4,5,6,7,8]},
         64: {"active": True, "name": "sixtyFour", "untagged": [1], "tagged": [2], "pvid":[1]}
@@ -107,6 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
             "/isolation.json": self._api_isolation,
             "/l2.json": lambda: self._api_l2(query),
             "/lldp.json": self._api_lldp,
+            "/poe.json": self._api_poe,
             "/lag.json": self._api_lag,
             "/mirror.json": self._api_mirror,
             "/ports.json": self._api_ports,
@@ -349,6 +352,7 @@ class Handler(SimpleHTTPRequestHandler):
         return {
             "vlan": self._parse_vlan,
             "lldp": self._parse_lldp,
+            "poe": self._parse_poe,
             "pvid": self._parse_pvid,
             "dns": self._parse_dns,
             "ntp": self._parse_ntp,
@@ -526,6 +530,31 @@ class Handler(SimpleHTTPRequestHandler):
     def _parse_lldp(self, pieces):
         global state
         state["lldp_enabled"] = (pieces[0] == "on")
+
+    def _parse_poe(self, pieces):
+        global state
+        admin = state["poe_admin"]
+        if len(pieces) == 4 and pieces[1] == "port" and pieces[3] in ("on", "off"):
+            admin[int(pieces[2])] = pieces[3] == "on"
+        elif len(pieces) == 3 and pieces[1] == "global" and pieces[2] in ("on", "off"):
+            for port in admin:
+                admin[port] = pieces[2] == "on"
+        elif len(pieces) == 2 and pieces[1] == "load":
+            for port in admin:
+                admin[port] = True
+            return b"PoE: type 0x3a, ok, all ports on"
+
+    def _api_poe(self):
+        # the shape send_poe() writes: volts and milliamps as integers
+        drawn = {1: (4, 52, 145), 2: (4, 52, 178)}
+        result = []
+        for port, admin in sorted(state["poe_admin"].items()):
+            cls, volt, ma = drawn.get(port, (0, 0, 0))
+            on = admin and port in drawn
+            result.append({"port": port, "admin": int(admin), "on": int(on),
+                           "class": cls if on else 0, "v": volt if on else 0,
+                           "ma": ma if on else 0})
+        return result
 
     def _parse_ntp(self, pieces):
         global state
@@ -833,7 +862,8 @@ class Handler(SimpleHTTPRequestHandler):
             "uptime":f"0x{int(time.time()) - started:08x}",
             "hw_ver":"SWGT024-V2.0",
             "flash_size":"512 KB",
-            "pcb_ver":"PCB_SWTG024AS_A_V2_0_1_19650"
+            "pcb_ver":"PCB_SWTG024AS_A_V2_0_1_19650",
+            "poe": True
         }
 
     def _api_debug(self):

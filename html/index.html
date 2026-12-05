@@ -279,6 +279,20 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
       </div>
     </section>
 
+    <section class="tab" id="tab-poe">
+      <div class="card"><h2><span data-i18n="poe_title">Power over Ethernet</span> <span class="hint" id="poe_total"></span></h2>
+        <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 10px">
+          <button class="ctl" id="poe_all_on" data-i18n="poe_all_on">All ports on</button>
+          <button class="ctl" id="poe_all_off" data-i18n="poe_all_off">All ports off</button>
+          <button class="ctl" id="poe_reload" data-i18n="poe_reload" data-i18n-t="poe_reload_t">Reload PSE firmware</button>
+        </div>
+        <div class="scrollx"><table class="t" id="poe_table">
+          <thead><tr><th data-i18n="c_port">Port</th><th data-i18n="poe_admin">Enabled</th><th data-i18n="poe_on">Powered</th><th data-i18n="poe_class">Class</th><th class="num" data-i18n="poe_volt">Voltage</th><th class="num" data-i18n="poe_cur">Current</th><th class="num" data-i18n="poe_power">Power</th></tr></thead>
+          <tbody></tbody></table></div>
+        <p class="small mut" style="margin-top:8px" data-i18n="poe_note">Switching a port off cuts the power of the device behind it. Save to flash keeps the setting across a restart; reloading the PSE firmware switches every port on again.</p>
+      </div>
+    </section>
+
     <section class="tab" id="tab-stp">
       <div class="card"><h2><span data-i18n="stp_title">Spanning tree</span> <span class="hint" data-i18n="stp_h">RSTP, 802.1w</span></h2>
         <label class="row"><span class="lb" data-i18n="c_enabled">Enabled</span>

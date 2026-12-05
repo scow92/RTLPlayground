@@ -19,6 +19,24 @@ var LANG = {
         hdr_dirty_t: "Running config differs from startup config",
         hdr_save: "Save to flash",
         hdr_logout: "Log out",
+        nav_poe: "PoE",
+        poe_title: "Power over Ethernet",
+        poe_total: "{w} W in total",
+        poe_all_on: "All ports on",
+        poe_all_off: "All ports off",
+        poe_reload: "Reload PSE firmware",
+        poe_reload_t: "Load the PoE controller's firmware again; every port loses power for a few seconds",
+        poe_reload_q: "Every PoE port loses power while the PoE controller restarts, for 5 to 15 s, and comes back on.",
+        poe_off_t: "PoE off on port {p}",
+        poe_off_q: "The device on port {p} loses its power.",
+        poe_all_off_q: "Every device powered by this switch loses its power.",
+        poe_admin: "Enabled",
+        poe_on: "Powered",
+        poe_class: "Class",
+        poe_volt: "Voltage",
+        poe_cur: "Current",
+        poe_power: "Power",
+        poe_note: "Switching a port off cuts the power of the device behind it. Save to flash keeps the setting across a restart; reloading the PSE firmware switches every port on again.",
         hdr_save_t: "Persist running configuration to flash",
         th_auto: "System",
         th_auto_sel: "System (Selenized)",
@@ -430,6 +448,24 @@ var LANG = {
         hdr_dirty_t: "実行中の設定が起動設定と異なります",
         hdr_save: "フラッシュに保存",
         hdr_logout: "ログアウト",
+        nav_poe: "PoE",
+        poe_title: "PoE 給電",
+        poe_total: "合計 {w} W",
+        poe_all_on: "全ポート オン",
+        poe_all_off: "全ポート オフ",
+        poe_reload: "PSE ファームウェア再読み込み",
+        poe_reload_t: "PoE コントローラのファームウェアを再読み込みします。数秒間すべてのポートの給電が止まります",
+        poe_reload_q: "PoE コントローラの再起動中（5〜15 秒）、すべての PoE ポートの給電が止まり、その後再開します。",
+        poe_off_t: "ポート {p} の PoE をオフ",
+        poe_off_q: "ポート {p} の機器への給電が止まります。",
+        poe_all_off_q: "このスイッチから給電されているすべての機器の電源が切れます。",
+        poe_admin: "有効",
+        poe_on: "給電中",
+        poe_class: "クラス",
+        poe_volt: "電圧",
+        poe_cur: "電流",
+        poe_power: "電力",
+        poe_note: "ポートをオフにすると、その先の機器の電源が切れます。フラッシュに保存すると再起動後も設定が保持されます。PSE ファームウェアを再読み込みすると、すべてのポートが再びオンになります。",
         hdr_save_t: "実行中の設定をフラッシュに書き込む",
         th_auto: "システム",
         th_auto_sel: "システム (Selenized)",
@@ -742,6 +778,24 @@ var LANG = {
         hdr_dirty_t: "运行配置与启动配置不同",
         hdr_save: "保存到 Flash",
         hdr_logout: "退出登录",
+        nav_poe: "PoE",
+        poe_title: "以太网供电",
+        poe_total: "共 {w} W",
+        poe_all_on: "全部端口开启",
+        poe_all_off: "全部端口关闭",
+        poe_reload: "重新加载 PSE 固件",
+        poe_reload_t: "重新加载 PoE 控制器固件；所有端口会断电几秒",
+        poe_reload_q: "PoE 控制器重启期间（5 到 15 秒）所有 PoE 端口断电，之后恢复供电。",
+        poe_off_t: "关闭端口 {p} 的 PoE",
+        poe_off_q: "端口 {p} 上的设备将断电。",
+        poe_all_off_q: "此交换机供电的所有设备都将断电。",
+        poe_admin: "启用",
+        poe_on: "供电中",
+        poe_class: "等级",
+        poe_volt: "电压",
+        poe_cur: "电流",
+        poe_power: "功率",
+        poe_note: "关闭端口会切断其所连设备的电源。保存到 Flash 后设置在重启后仍保留；重新加载 PSE 固件会重新开启所有端口。",
         hdr_save_t: "将运行配置写入 Flash",
         th_auto: "跟随系统",
         th_auto_sel: "跟随系统 (Selenized)",
@@ -1128,6 +1182,24 @@ var LANG = {
         hdr_dirty_t: "La configuración en ejecución difiere de la guardada",
         hdr_save: "Guardar en flash",
         hdr_logout: "Cerrar sesión",
+        nav_poe: "PoE",
+        poe_title: "Alimentación por Ethernet",
+        poe_total: "{w} W en total",
+        poe_all_on: "Todos los puertos encendidos",
+        poe_all_off: "Todos los puertos apagados",
+        poe_reload: "Recargar firmware PSE",
+        poe_reload_t: "Cargar de nuevo el firmware del controlador PoE; todos los puertos pierden la alimentación unos segundos",
+        poe_reload_q: "Todos los puertos PoE pierden la alimentación mientras el controlador PoE se reinicia, de 5 a 15 s, y vuelven a encenderse.",
+        poe_off_t: "PoE apagado en el puerto {p}",
+        poe_off_q: "El dispositivo del puerto {p} pierde la alimentación.",
+        poe_all_off_q: "Todos los dispositivos alimentados por este switch pierden la alimentación.",
+        poe_admin: "Activado",
+        poe_on: "Alimentado",
+        poe_class: "Clase",
+        poe_volt: "Tensión",
+        poe_cur: "Corriente",
+        poe_power: "Potencia",
+        poe_note: "Apagar un puerto corta la alimentación del dispositivo conectado. Guardar en flash conserva el ajuste tras un reinicio; recargar el firmware PSE vuelve a encender todos los puertos.",
         hdr_save_t: "Persistir la configuración en ejecución a flash",
         th_auto: "Sistema",
         th_auto_sel: "Sistema (Selenized)",
@@ -1520,6 +1592,24 @@ var LANG = {
         hdr_dirty_t: "La configuration utilisée diffère de celle au démarrage",
         hdr_save: "Sauvegarder en flash",
         hdr_logout: "Se déconnecter",
+        nav_poe: "PoE",
+        poe_title: "Alimentation par Ethernet",
+        poe_total: "{w} W au total",
+        poe_all_on: "Tous les ports allumés",
+        poe_all_off: "Tous les ports éteints",
+        poe_reload: "Recharger le firmware PSE",
+        poe_reload_t: "Recharger le firmware du contrôleur PoE ; tous les ports perdent l'alimentation quelques secondes",
+        poe_reload_q: "Tous les ports PoE perdent l'alimentation pendant le redémarrage du contrôleur PoE, de 5 à 15 s, puis se rallument.",
+        poe_off_t: "PoE éteint sur le port {p}",
+        poe_off_q: "L'appareil du port {p} perd son alimentation.",
+        poe_all_off_q: "Tous les appareils alimentés par ce switch perdent leur alimentation.",
+        poe_admin: "Activé",
+        poe_on: "Alimenté",
+        poe_class: "Classe",
+        poe_volt: "Tension",
+        poe_cur: "Courant",
+        poe_power: "Puissance",
+        poe_note: "Éteindre un port coupe l'alimentation de l'appareil branché. Enregistrer en flash conserve le réglage après un redémarrage ; recharger le firmware PSE rallume tous les ports.",
         hdr_save_t: "Maintenir la configuration actuelle en flash",
         th_auto: "Système",
         th_auto_sel: "Système (sélénisé)",
@@ -1909,6 +1999,24 @@ var LANG = {
         hdr_dirty_t: "Laufende Konfiguration weicht von der Startkonfiguration ab",
         hdr_save: "Im Flash speichern",
         hdr_logout: "Abmelden",
+        nav_poe: "PoE",
+        poe_title: "Power over Ethernet",
+        poe_total: "{w} W insgesamt",
+        poe_all_on: "Alle Ports an",
+        poe_all_off: "Alle Ports aus",
+        poe_reload: "PSE-Firmware neu laden",
+        poe_reload_t: "Firmware des PoE-Controllers neu laden; alle Ports sind einige Sekunden ohne Strom",
+        poe_reload_q: "Alle PoE-Ports sind ohne Strom, während der PoE-Controller neu startet (5 bis 15 s), und schalten sich danach wieder ein.",
+        poe_off_t: "PoE aus an Port {p}",
+        poe_off_q: "Das Gerät an Port {p} verliert seine Stromversorgung.",
+        poe_all_off_q: "Alle von diesem Switch versorgten Geräte verlieren ihre Stromversorgung.",
+        poe_admin: "Aktiviert",
+        poe_on: "Versorgt",
+        poe_class: "Klasse",
+        poe_volt: "Spannung",
+        poe_cur: "Strom",
+        poe_power: "Leistung",
+        poe_note: "Ein ausgeschalteter Port trennt das angeschlossene Gerät vom Strom. „In Flash speichern“ behält die Einstellung über einen Neustart; das Neuladen der PSE-Firmware schaltet alle Ports wieder ein.",
         hdr_save_t: "Laufende Konfiguration dauerhaft im Flash speichern",
         th_auto: "System",
         th_auto_sel: "System (Selenized)",
@@ -2406,7 +2514,7 @@ function api(path, opts) {
             if (ctl) opts.signal = ctl.signal;
             var to = setTimeout(function() {
                 if (ctl) ctl.abort()
-            }, 10000);
+            }, opts.timeout || 10000);
             return fetch(path, opts).then(function(r) {
                 if (r.status === 401) {
                     clearTimeout(to);
@@ -2466,6 +2574,7 @@ var CONF_CMDS = [
     /^port\s+\d+\s+(10m|100m|1g|2g5|5g|10g|auto|on|off)(\s+(half|full))?$/,
     /^port\s+\d+\s+name(\s+\S+)?$/,
     /^port\s+\d+\s+lldp\s+(permit|block)+$/,
+    /^poe\s+port\s+\d+\s+(on|off)$/, /^poe\s+global\s+(on|off)$/,
     /^eee\s+(on|off)(\s+\d+)?(\s+(100m|1g|2g5))?$/,
     /^mirror(\s+\d+)(\s+\d+[tr]?)+$/, /^mirror\s+off$/,
     /^lag\s+[1-4](\s+\d+)+$/, /^lag\s+[1-4]\s+d$/,
@@ -2505,10 +2614,13 @@ function setDirty(d) {
     $("saveBtn").classList.toggle("pri", d);
 }
 
-function postCmd(cmd, quiet) {
+/* A command that keeps the switch busy for longer than the 10 s every other
+ * request gets (poe load: up to about 12 s) passes its own timeout in ms. */
+function postCmd(cmd, quiet, timeout) {
     return api("/cmd", {
         method: "POST",
-        body: cmd
+        body: cmd,
+        timeout: timeout
     }).then(function(r) {
         if (!r.ok) throw new Error(((r.body || "").split("\n")[0]) || t("t_rejected", {
             c: cmd
@@ -2614,6 +2726,10 @@ var TABS = [{
         icon: "M2 7h20v10H2zM6 11v2M10 11v2M14 11v2M18 11v2"
     },
     {
+        id: "poe",
+        icon: "M9 2v5M15 2v5M6 7h12v4a6 6 0 01-12 0zM12 17v5"
+    },
+    {
         id: "stp",
         icon: "M12 3v5M12 8L5 13v8M12 8l7 5v8M2 21h20"
     },
@@ -2694,6 +2810,8 @@ TABS.forEach(function(tb) {
         }),
     ]));
 });
+// shown by renderInfo() once information.json says the build has PoE
+$("nv-poe").style.display = "none";
 $("burger").addEventListener("click", function() {
     $("nav").classList.toggle("open")
 });
@@ -3015,6 +3133,9 @@ function renderInfo() {
         } catch (e) {}
     }
     if (S.info.sw_ver) $("fver").textContent = "RTLPlayground " + S.info.sw_ver;
+    // information.json says "poe": true only in a build that serves /poe.json
+    $("nv-poe").style.display = S.info.poe ? "" : "none";
+    if (!S.info.poe && curTab === "poe") showTab("dash");
 }
 
 function pollInfo() {
@@ -4739,6 +4860,99 @@ tabHooks.lldp = {
     }
 };
 
+/* /poe.json: one entry per RJ45 port, {port, admin, on, class, v, ma}, with
+ * the voltage in V and the current in mA. */
+function poeCmd(cmd, timeout) {
+    return postCmd(cmd, false, timeout).then(function() {
+        setTimeout(poeLoad, 500)
+    });
+}
+
+function poeLoad() {
+    return getJSON("/poe.json").then(function(list) {
+        var tb = $("poe_table").tBodies[0];
+        var total = 0;
+        tb.innerHTML = "";
+        list.forEach(function(p) {
+            var w = p.on ? p.v * p.ma / 1000 : 0;
+            var sp = (S.ports || []).filter(function(x) {
+                return x.port === p.port
+            })[0];
+            var tr = tb.insertRow();
+            total += w;
+            tr.insertCell().textContent = sp ? portLabel(sp) : String(p.port);
+            var sw = h("label", {
+                class: "switch"
+            }, [
+                h("input", {
+                    type: "checkbox",
+                    onchange: function() {
+                        var el = this;
+                        if (el.checked) {
+                            poeCmd("poe port " + p.port + " on").catch(function() {
+                                el.checked = false
+                            });
+                            return;
+                        }
+                        el.checked = true;
+                        confirmModal(t("poe_off_t", {
+                            p: p.port
+                        }), t("poe_off_q", {
+                            p: p.port
+                        }), function() {
+                            el.checked = false;
+                            poeCmd("poe port " + p.port + " off").catch(function() {
+                                el.checked = true
+                            });
+                        });
+                    }
+                }), h("i")
+            ]);
+            sw.firstChild.checked = !!p.admin;
+            tr.insertCell().appendChild(sw);
+            tr.insertCell().appendChild(h("span", {
+                class: p.on ? "badge ok" : "badge",
+                text: p.on ? t("c_yes") : t("c_no")
+            }));
+            [p.on ? String(p.class) : "-",
+                p.on ? p.v + " V" : "-",
+                p.on ? p.ma + " mA" : "-",
+                p.on ? w.toFixed(1) + " W" : "-"
+            ].forEach(function(v, i) {
+                var c = tr.insertCell();
+                c.textContent = v;
+                if (i) c.className = "num";
+            });
+        });
+        $("poe_total").textContent = t("poe_total", {
+            w: total.toFixed(1)
+        });
+    });
+}
+
+$("poe_all_on").addEventListener("click", function() {
+    poeCmd("poe global on").catch(function() {});
+});
+$("poe_all_off").addEventListener("click", function() {
+    confirmModal(t("poe_all_off"), t("poe_all_off_q"), function() {
+        poeCmd("poe global off").catch(function() {});
+    });
+});
+$("poe_reload").addEventListener("click", function() {
+    confirmModal(t("poe_reload"), t("poe_reload_q"), function() {
+        poeCmd("poe load", 30000).catch(function() {});
+    });
+});
+var poePoller = new Poller(poeLoad, 5000);
+tabHooks.poe = {
+    enter: function() {
+        poePoller.start()
+    },
+    leave: function() {
+        poePoller.stop()
+    }
+};
+
 function eeeLoad() {
     return getJSON("/eee.json").then(function(s) {
         var tb = $("etable").tBodies[0];
@@ -5340,6 +5554,16 @@ function mergeConf(base, texts) {
             }
             if ((m = line.match(/^(port \d{1,2} lldp) (permit|block)$/))) {
                 drop(new RegExp("^" + m[1] + " (permit|block)$"));
+                conf.push(line);
+                return;
+            }
+            if ((m = line.match(/^poe port (\d{1,2}) (on|off)$/))) {
+                drop(new RegExp("^poe port " + m[1] + " (on|off)$"));
+                conf.push(line);
+                return;
+            }
+            if (/^poe global (on|off)$/.test(line)) {
+                drop(/^poe (port \d{1,2}|global) (on|off)$/);
                 conf.push(line);
                 return;
             }
