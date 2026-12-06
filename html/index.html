@@ -31,6 +31,9 @@
 }
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
+/* iPhone Safari enlarges text in blocks wider than the screen, like the
+ * Cable diagnostics messages in their scrolled table */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   background:var(--bg);color:var(--fg);display:flex;overflow:hidden;
@@ -158,7 +161,9 @@ label.row span.lb{width:110px;flex:none;color:var(--fg2);font-size:13px}
 .ctl.cab{line-height:1.2;text-align:left;white-space:nowrap}
 .ctl.cab small{display:block;font-size:11px;color:var(--fg2)}
 #ct-table td{border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ct-table tr.ct-sub td.ct-wrap{white-space:normal}
+#ct-table tr.ct-sub td.ct-wrap{white-space:normal;overflow:visible}
+/* the messages stay in view, as wide as the screen, while the table scrolls */
+#ct-table .ct-box{position:sticky;left:0;max-width:calc(100vw - 96px)}
 #ct-table tr.ct-msgs td{padding-top:6px}
 #ct-table .ct-msg{margin:2px 0;line-height:1.45}
 #ct-table tr.ct-grp td{border-bottom:1px solid var(--bd)}

@@ -9,14 +9,17 @@ a second, then each wire pair is tested. `port <n> cabletest show` prints
 ```
 Cable test port 3
 Tested 2026-12-06 14:02:33
-Pair A: ok
+Pair A: ok at 12.4 m
 Pair B: open at 12.5 m
 Pair C: short at 3.0 m
 Pair D: short to another pair at 3.0 m
 ```
 The `Tested` line is the switch's local time when the result came; it is left
 out when NTP has not set the clock (see `ntp.md`). `impedance mismatch` is the
-other fault reported. Distances are estimates. PoE stays on during the test. On an RTL8372, only the ports of its internal PHYs
+other fault reported. Distances are estimates. A good pair has no fault to
+measure to; its distance is where the PHY read the far end, and is left out
+when it read none. It can read short: on a 4 m patch cable two pairs read
+4.4 m and two 0.9 to 1.0 m, at a joint on the way. PoE stays on during the test. On an RTL8372, only the ports of its internal PHYs
 can be tested.
 
 A 10/100 device powered by PoE usually shows a short on pairs C and D at the
@@ -32,18 +35,19 @@ from real faults, so the web UI never shows them as OK (see below).
 Cable length: about 21 m, from signal loss
 ```
 when the PHY has a figure: it works the length out from how much the signal
-weakens along the cable, with nothing interrupted. These are the registers
-Realtek's own driver for its 2.5G PHYs reads (`rtl8125_get_cp_len` in the GPL
-r8125 driver): MMD 31 `0xa880`, metres in bits 7..0, on a 100M link, and
-`0xacba`, metres in bits 9..2, on a 2.5G link. The line is left out on a link
-at any other speed, on a port that is down and on a port without one of the
+weakens along the cable, with nothing interrupted. This is the register
+Realtek's own driver for its 2.5G PHYs reads on a 100M link
+(`rtl8125_get_cp_len` in the GPL r8125 driver): MMD 31 `0xa880`, metres in
+bits 7..0. For a 2.5G link the driver reads bits 9..2 of `0xacba`, but on this
+switch that register held `0x1414` on two 2.5G links of different lengths and
+`0x1400` on 100M links: a setting, not a length, so 2.5G shows nothing. The
+line is left out on a link at any other speed, on a port that is down and on a port without one of the
 switch's own 2.5G PHYs (the ports with the cable test). The driver reads the
 100M register on a 1G link too; that has not been checked against a cable
 yet, so 1G shows nothing.
 
 The figure is the length of standard solid cable that loses as much signal, so
-lossier cable reads long. Checked on 2026-12-06: a run of about 4 m read 5 m at
-2.5G; two cameras on Cat5e patch cable (thinner, stranded wire, which the
+lossier cable reads long. Checked on 2026-12-06: two cameras on Cat5e patch cable (thinner, stranded wire, which the
 cabling standards allow 1.2 to 1.5 times the loss of solid cable) read 21 m and
 59 m at 100M, where the cable test's echoes put their ends at 15.5 m and 40.4 m.
 Copper-clad aluminium reads long in the same way.
@@ -92,13 +96,19 @@ time an echo takes, not from the loss.
 The Ports tab has a Cable diagnostics table with one row per RJ45 port: its
 name, its link, the result of the link check, the result of the cable test,
 the distance to the nearest fault and the date and time of the test. Clicking a
-port opens five detail lines in the same columns: one per pair under Cable test
-and Distance, and the link check's figures under Link check (link speed, the
-fastest speed both ends support, the cable length from signal loss, receive
-errors in the last 10 s and since the switch started). Under them, from the left edge, one line per finding says
+port opens four detail lines in the same columns: one per pair under Cable test
+and Distance (≈ on a good pair, the far end as read; hovering explains it), and
+the link check's figures under Link check: the faster speed both ends support,
+only when the link came up slower (its own speed is in the Link column), the
+cable length from signal loss when there is one, and receive errors in the last
+10 s and since the switch started. With every pair good, the port's Distance is
+the longest pair's, marked ≈. A pair's result is shortened to fit its column
+(Cross short, Mismatch), in full on hover. Under them, from the left edge, one line per finding says
 what it means: each fault (pairs with the same result share a line), the PoE
 pattern described below, a link slower than both ends support, and receive
-errors in the last 10 s. Red marks a fault, amber a warning.
+errors in the last 10 s. They wrap to the width of the screen and stay in view
+while a narrow screen scrolls the table sideways. Red marks a fault, amber a
+warning.
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link

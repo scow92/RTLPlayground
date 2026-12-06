@@ -34,9 +34,10 @@
 #define PHYSR_LINK		0x0004
 #define PHYSR_SPEED(v)		((((v) & 0x0600) >> 7) | (((v) & 0x0030) >> 4))
 #define PHYSR_100M		1
-#define PHYSR_2G5		5
 #define LINK_LEN_100M		0xa880	/* page 0xa88 reg 0x10: metres in bits 7..0 */
-#define LINK_LEN_2G5		0xacba	/* page 0xacb reg 0x15: metres in bits 9..2 */
+/* No 2.5G length: Realtek's r8125 driver reads bits 9..2 of 0xacba, but on
+ * this switch it held 0x1414 on two 2.5G links of different lengths and
+ * 0x1400 on 100M links, a setting rather than a length. */
 
 #define PHY_POWER		0xa610
 #define PHY_POWER_OFF		0x0800
@@ -132,8 +133,14 @@ static void cabletest_print(void)
 		write_char('A' + ct_pair);
 		switch (ct_result[ct_pair]) {
 		case CABLE_RESULT_OK:
-			print_string(": ok\n");
-			continue;
+			/* No fault to measure to: the far end as the PHY read it,
+			 * when it read one. */
+			if (!ct_len[ct_pair]) {
+				print_string(": ok\n");
+				continue;
+			}
+			print_string(": ok at ");
+			break;
 		case CABLE_RESULT_OPEN:
 			print_string(": open at ");
 			break;
@@ -180,9 +187,6 @@ uint8_t cable_link_length(uint8_t port) __banked
 	case PHYSR_100M:
 		phy_read(p, PHY_MMD31, LINK_LEN_100M);
 		return SFR_DATA_U16 & 0xff;
-	case PHYSR_2G5:
-		phy_read(p, PHY_MMD31, LINK_LEN_2G5);
-		return (SFR_DATA_U16 >> 2) & 0xff;
 	}
 	return 0;
 }

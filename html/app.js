@@ -1084,7 +1084,7 @@ function portsLldp() {
  * The firmware prints English; the lines are parsed here and shown
  * translated. RJ45 ports only. */
 var CT_RESULTS = [
-    [/^ok$/, "ct_ok"],
+    [/^ok( at |$)/, "ct_ok"],
     [/^open at /, "ct_open"],
     [/^short to another pair at /, "ct_cross"],
     [/^short at /, "ct_short"],
@@ -1201,19 +1201,32 @@ var CT_COL = {
     n: 9
 };
 
-function ctDist(m) {
-    return isNaN(m) ? "—" : m.toFixed(1) + " m";
+/* A distance; on a good pair "≈", as there was no fault to measure to */
+function ctDist(m, ok) {
+    return isNaN(m) ? "—" : (ok ? "≈ " : "") + m.toFixed(1) + " m";
 }
 
-/* The nearest distance of a pair that is not OK, for the port's own row */
+/* The port's own distance: the nearest fault, or with every pair good the
+ * longest far end read, as the shorter ones are often joints on the way.
+ * [metres, good] */
 function ctNearest(r) {
-    var d = NaN;
+    var d = NaN,
+        far = NaN;
     ["A", "B", "C", "D"].forEach(function(p) {
         var x = r.pairs[p];
-        if (x && x.key !== "ct_ok" && !isNaN(x.m) && !(d <= x.m)) d = x.m;
+        if (!x || isNaN(x.m)) return;
+        if (x.key !== "ct_ok") {
+            if (!(d <= x.m)) d = x.m;
+        } else if (!(far >= x.m)) far = x.m;
     });
-    return d;
+    return isNaN(d) ? [far, true] : [d, false];
 }
+
+/* A pair's result in its badge: short enough for the column, in full on hover */
+var CT_SHORT = {
+    ct_cross: "ct_p_cross",
+    ct_mismatch: "ct_p_mismatch"
+};
 
 /* "Speed  100M": a muted label and its value, for a detail line */
 function ctKv(cell, label, value, cls) {
@@ -1229,9 +1242,9 @@ function ctKv(cell, label, value, cls) {
     }));
 }
 
-/* Detail lines under an open port: one per pair (A-D), and E, which carries
- * only a link check figure. */
-var CT_SUB = ["A", "B", "C", "D", "E"];
+/* Detail lines under an open port: one per pair, and the link check's
+ * figures beside them. */
+var CT_SUB = ["A", "B", "C", "D"];
 
 /* The detail lines under a port: one per pair under Cable test and
  * Distance, the link check's figures under Link check. */
@@ -1239,14 +1252,15 @@ function ctDetail(p) {
     var r = CT[p.port] || {},
         l = LC[p.port],
         lk = l && l.kv;
-    var lines = [lk ? [t("lc_k_speed"), lk.link ? lcLabel(lk.link) : "—", lk.link && lk.best > lk.link ? "warn" : ""] : null,
-        lk ? [t("lc_k_best"), lk.best ? lcLabel(lk.best) : "—", ""] : null,
-        lk ? [t("lc_k_len"), lk.len ? "≈ " + lk.len + " m" : "—", "", lk.len ? t("lc_len_tip") : ""] : null,
-        lk ? [t("lc_k_err", {
+    // the link's speed is in the Link column: a faster one only when both
+    // ends could run it
+    var lines = !lk ? [] : [lk.link && lk.best > lk.link ? [t("lc_k_best"), lcLabel(lk.best), "warn"] : null,
+        lk.len ? [t("lc_k_len"), "≈ " + lk.len + " m", "", t("lc_len_tip")] : null,
+        [t("lc_k_err", {
             s: LC_SAMPLE_MS / 1000
-        }), String(lk.rise), lk.rise > 0 ? "bad" : ""] : null,
-        lk ? [t("lc_k_total"), String(lk.total), ""] : null
-    ];
+        }), String(lk.rise), lk.rise > 0 ? "bad" : ""],
+        [t("lc_k_total"), String(lk.total), ""]
+    ].filter(Boolean);
     CT_SUB.forEach(function(pair, i) {
         var tr = $("ct-sub" + p.port + pair),
             x = r.pairs && r.pairs[pair];
@@ -1262,13 +1276,23 @@ function ctDetail(p) {
                 style: "display:inline-block;width:22px",
                 text: pair
             }));
-            c.appendChild(ctBadge(ctPairCls(r, pair), t(x.key)));
+            var b = ctBadge(ctPairCls(r, pair), t(CT_SHORT[x.key] || x.key));
+            b.title = t(x.key);
+            c.appendChild(b);
         }
-        tr.cells[CT_COL.dist].textContent = x ? ctDist(x.m) : "";
+        var dc = tr.cells[CT_COL.dist],
+            ok = !!(x && x.key === "ct_ok");
+        dc.textContent = x ? ctDist(x.m, ok) : "";
+        dc.classList.toggle("mut", ok && !isNaN(x.m));
+        dc.title = ok && !isNaN(x.m) ? t("ct_ok_tip") : "";
     });
-    var box = $("ct-note" + p.port).cells[1],
-        msgs = ctMessages(r, l);
-    box.textContent = "";
+    var cell = $("ct-note" + p.port).cells[1],
+        msgs = ctMessages(r, l),
+        box = h("div", {
+            class: "ct-box"
+        });
+    cell.textContent = "";
+    cell.appendChild(box);
     msgs.forEach(function(m) {
         box.appendChild(h("div", {
             class: "ct-msg"
@@ -1357,7 +1381,12 @@ function ctRow(p) {
         var v = ctVerdict(r);
         cc.appendChild(ctBadge(v[0], v[1]));
     }
-    tr.cells[C.dist].textContent = r.pairs && !r.busy ? ctDist(ctNearest(r)) : "";
+    var dc = tr.cells[C.dist],
+        near = r.pairs && !r.busy ? ctNearest(r) : null,
+        far = near && near[1] && !isNaN(near[0]);
+    dc.textContent = near ? ctDist(near[0], near[1]) : "";
+    dc.classList.toggle("mut", !!far);
+    dc.title = far ? t("ct_ok_tip") : "";
     tr.cells[C.when].textContent = r.busy ? "" : r.when || (r.pairs ? t("ct_kept") : "—");
     tr.cells[C.act].querySelector("button").disabled = ctBusy;
     // the rule under a port closes its group: under the last line shown

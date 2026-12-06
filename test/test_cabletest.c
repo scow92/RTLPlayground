@@ -119,6 +119,14 @@ static void t_plain(void)
 	out_reset();
 	cabletest_show();
 	CHECK(strstr(out_buf, "Cable test port 4\nPair A: ok\n") != NULL, "show repeats it, no time without NTP");
+
+	reset();
+	pair_len[0] = raw_len(44);	/* the far end, read on a good pair */
+	cabletest_run();
+	out_reset();
+	run_ticks(3 * SYS_TICK_HZ);
+	CHECK(strstr(out_buf, "Pair A: ok at 4.4 m\nPair B: ok\n") != NULL,
+	      "a good pair gives the far end when the PHY read one");
 }
 
 static void t_time(void)
@@ -150,7 +158,7 @@ static void t_busy(void)
 	run_ticks(10 * SYS_TICK_HZ);
 }
 
-/* PHYSR: link up (bit 2) at a speed, as SW-A's PHYs reported it */
+/* PHYSR: link up (bit 2) at a speed, as the switch's PHYs reported it */
 #define PHYSR_UP_100M	0x30dc
 #define PHYSR_UP_1G	0x30ec
 #define PHYSR_UP_2G5	0x3adc
@@ -159,8 +167,8 @@ static void t_busy(void)
 static void t_link_length(void)
 {
 	printf("[test] the link-up length comes from the register for the link's speed\n");
-	len_100m = 0x053b;	/* SW-A port 3, 100M: 59 m */
-	len_2g5 = 0x1414;	/* SW-A port 1, 2.5G: 5 m */
+	len_100m = 0x053b;	/* a 100M link: 59 m */
+	len_2g5 = 0x1414;	/* what two 2.5G links of different lengths both read */
 	machine_detected.isRTL8373 = 1;
 
 	physr = PHYSR_UP_100M;
@@ -170,7 +178,7 @@ static void t_link_length(void)
 	CHECK(strcmp(out_buf, "Cable length: about 59 m, from signal loss\n") == 0, "port show prints it");
 
 	physr = PHYSR_UP_2G5;
-	CHECK(cable_link_length(0) == 5, "2.5G: bits 9..2 of 0xacba");
+	CHECK(cable_link_length(0) == 0, "2.5G: none, 0xacba is not a length here");
 
 	physr = PHYSR_UP_1G;
 	CHECK(cable_link_length(0) == 0, "1G: not checked against a cable yet, none");
