@@ -1084,7 +1084,11 @@ function ctKv(cell, label, value, cls) {
     }));
 }
 
-/* The four detail lines under a port: one per pair under Cable test and
+/* Detail lines under an open port: one per pair (A-D), and E, which carries
+ * only a link check figure. */
+var CT_SUB = ["A", "B", "C", "D", "E"];
+
+/* The detail lines under a port: one per pair under Cable test and
  * Distance, the link check's figures under Link check. */
 function ctDetail(p) {
     var r = CT[p.port] || {},
@@ -1092,17 +1096,19 @@ function ctDetail(p) {
         lk = l && l.kv;
     var lines = [lk ? [t("lc_k_speed"), lk.link ? lcLabel(lk.link) : "—", lk.link && lk.best > lk.link ? "warn" : ""] : null,
         lk ? [t("lc_k_best"), lk.best ? lcLabel(lk.best) : "—", ""] : null,
+        lk ? [t("lc_k_len"), lk.len ? "≈ " + lk.len + " m" : "—", "", lk.len ? t("lc_len_tip") : ""] : null,
         lk ? [t("lc_k_err", {
             s: LC_SAMPLE_MS / 1000
         }), String(lk.rise), lk.rise > 0 ? "bad" : ""] : null,
         lk ? [t("lc_k_total"), String(lk.total), ""] : null
     ];
-    ["A", "B", "C", "D"].forEach(function(pair, i) {
+    CT_SUB.forEach(function(pair, i) {
         var tr = $("ct-sub" + p.port + pair),
             x = r.pairs && r.pairs[pair];
         var lc = tr.cells[CT_COL.lc];
         if (lines[i]) ctKv(lc, lines[i][0], lines[i][1], lines[i][2] && "badge-text " + lines[i][2]);
         else lc.textContent = "";
+        lc.title = lines[i] && lines[i][3] || "";
         var c = tr.cells[CT_COL.cable];
         c.textContent = "";
         if (x) {
@@ -1212,10 +1218,10 @@ function ctRow(p) {
     // the rule under a port closes its group: under the last line shown
     var noted = open && ctDetail(p);
     tr.classList.toggle("ct-grp", !open);
-    ["A", "B", "C", "D"].forEach(function(pair, i) {
+    CT_SUB.forEach(function(pair, i) {
         var s = $("ct-sub" + p.port + pair);
         s.style.display = open ? "" : "none";
-        s.classList.toggle("ct-grp", open && !noted && i === 3);
+        s.classList.toggle("ct-grp", open && !noted && i === CT_SUB.length - 1);
     });
     var nr = $("ct-note" + p.port);
     nr.style.display = noted ? "" : "none";
@@ -1255,7 +1261,7 @@ function ctRows() {
             ctRow(p);
         });
         // detail lines, in the same columns as the port row
-        ["A", "B", "C", "D"].forEach(function(pair) {
+        CT_SUB.forEach(function(pair) {
             var s = tb.insertRow();
             s.id = "ct-sub" + p.port + pair;
             s.className = "ct-sub";
@@ -1466,6 +1472,7 @@ function lcRun() {
                 text: t("ct_ok")
             };
             LC[p.port].kv = txt ? {
+                len: +((txt.match(/Cable length: about (\d+) m/) || [])[1] || 0),
                 link: link,
                 best: best,
                 rise: rise,

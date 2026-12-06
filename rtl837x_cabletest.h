@@ -18,4 +18,16 @@ void cabletest_run(void) __banked;
 void cabletest_show(void) __banked;
 void cabletest_tick(void) __banked;
 
+/*
+ * The cable length the PHY works out from signal loss while the link is up,
+ * in metres: the registers Realtek's own r8125 driver reads
+ * (rtl8125_get_cp_len). Checked against known cables at 100M and 2.5G only;
+ * 0 at any other speed, with the link down, or on a port without one of the
+ * switch's own 2.5G PHYs. Lossy cable (thin stranded patch cable, copper-clad
+ * aluminium) reads long: it is the length of solid cable losing as much.
+ */
+uint8_t cable_link_length(uint8_t port) __banked;
+/* `port <n> show`: "Cable length: about <n> m, from signal loss", if known. */
+void cable_length_show(uint8_t port) __banked;
+
 #endif

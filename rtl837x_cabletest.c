@@ -31,6 +31,13 @@
 #define RTCT_LEN_ZERO		150
 #define RTCT_LEN_PER_50CM	43
 
+#define PHYSR_LINK		0x0004
+#define PHYSR_SPEED(v)		((((v) & 0x0600) >> 7) | (((v) & 0x0030) >> 4))
+#define PHYSR_100M		1
+#define PHYSR_2G5		5
+#define LINK_LEN_100M		0xa880	/* page 0xa88 reg 0x10: metres in bits 7..0 */
+#define LINK_LEN_2G5		0xacba	/* page 0xacb reg 0x15: metres in bits 9..2 */
+
 #define PHY_POWER		0xa610
 #define PHY_POWER_OFF		0x0800
 
@@ -147,6 +154,47 @@ static void cabletest_print(void)
 	}
 }
 
+/* The ports with one of the switch's own 2.5G PHYs, which have the cable test
+ * and the link-up length: every RJ45 port on an RTL8373, ports 5-8 on an
+ * RTL8372 (its RTL8224). */
+static bool ct_phy_ok(uint8_t port)
+{
+	return machine_detected.isRTL8373 || (port >= 4 && port <= 7);
+}
+
+uint8_t cable_link_length(uint8_t port) __banked
+{
+	__xdata uint8_t p = port;
+	__xdata uint16_t v;
+
+	if (!ct_phy_ok(p))
+		return 0;
+	phy_read(p, PHY_MMD31, PHY_MMD31_PHYSR);
+	v = SFR_DATA_U16;
+	if (!(v & PHYSR_LINK))
+		return 0;
+	switch (PHYSR_SPEED(v)) {
+	case PHYSR_100M:
+		phy_read(p, PHY_MMD31, LINK_LEN_100M);
+		return SFR_DATA_U16 & 0xff;
+	case PHYSR_2G5:
+		phy_read(p, PHY_MMD31, LINK_LEN_2G5);
+		return (SFR_DATA_U16 >> 2) & 0xff;
+	}
+	return 0;
+}
+
+void cable_length_show(uint8_t port) __banked
+{
+	__xdata uint8_t m = cable_link_length(port);
+
+	if (!m)
+		return;
+	print_string("Cable length: about ");
+	itoa_short(m);
+	print_string(" m, from signal loss\n");
+}
+
 void cabletest_run(void) __banked
 {
 	if (ct_state) {
@@ -155,7 +203,7 @@ void cabletest_run(void) __banked
 		write_char('\n');
 		return;
 	}
-	if (!machine_detected.isRTL8373 && (phy_settings.port < 4 || phy_settings.port > 7)) {
+	if (!ct_phy_ok(phy_settings.port)) {
 		print_string("No cable test on this PHY\n");
 		return;
 	}

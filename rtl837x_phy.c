@@ -18,6 +18,7 @@
 #include "phy.h"
 #include "machine.h"
 #include "timer.h"
+#include "rtl837x_cabletest.h"
 
 #pragma codeseg BANK2
 #pragma constseg BANK2
@@ -629,6 +630,7 @@ void phy_show(uint8_t port) __banked
 	if (v & 0x0800)
 		print_string(" 10GBase-Full");
 	write_char('\n');
+	cable_length_show(port);
 }
 
 

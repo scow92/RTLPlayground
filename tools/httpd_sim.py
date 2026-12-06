@@ -591,8 +591,11 @@ class Handler(SimpleHTTPRequestHandler):
                 3: ("100M full duplex", "10Base-Half 10Base-Full 100Base-Half 100Base-Full 1000Base-Full"),
                 5: ("100M full duplex", "10Base-Half 10Base-Full 100Base-Half 100Base-Full"),
             }.get(port, ("Down", ""))
+            # the length the PHY estimates from signal loss (port 3: thin patch cable reads long)
+            length = {1: 5, 3: 59, 5: 9}.get(port)
             return (f"Logical Port: {port}\nName: \nLink speed: {link}\n"
-                    f"AN enabled, advertising: {ours}\nLink Partner advertises: {theirs}").encode()
+                    f"AN enabled, advertising: {ours}\nLink Partner advertises: {theirs}\n"
+                    + (f"Cable length: about {length} m, from signal loss\n" if length else "")).encode()
         if len(pieces) >= 3 and pieces[2] == "cabletest":
             port = int(pieces[1])
             if len(pieces) == 3:

@@ -27,6 +27,7 @@ struct phy_settings phy_settings;
 static uint16_t fedcr = 0x1140, power, ctrl, sram_addr;
 static int polls_left, started, mock_port = -1;
 static uint16_t pair_flags[4], pair_len[4];
+static uint16_t physr, len_100m, len_2g5;	/* link status and the link-up length registers */
 
 void print_phys_port(uint8_t port) { write_char(machine.log_to_phys_port[port] + '0'); }
 static uint32_t clock_now;		/* what ntp_time_now() returns; 0 = not synchronised */
@@ -41,6 +42,9 @@ void phy_read(uint8_t phy_id, uint8_t dev_id, uint16_t reg)
 	mock_port = phy_id;
 	switch (reg) {
 	case 0xa400: SFR_DATA_U16 = fedcr; break;
+	case 0xa434: SFR_DATA_U16 = physr; break;
+	case 0xa880: SFR_DATA_U16 = len_100m; break;
+	case 0xacba: SFR_DATA_U16 = len_2g5; break;
 	case 0xa610: SFR_DATA_U16 = power; break;
 	case 0xa422:
 		if (started && polls_left > 0 && --polls_left == 0)
@@ -146,12 +150,52 @@ static void t_busy(void)
 	run_ticks(10 * SYS_TICK_HZ);
 }
 
+/* PHYSR: link up (bit 2) at a speed, as SW-A's PHYs reported it */
+#define PHYSR_UP_100M	0x30dc
+#define PHYSR_UP_1G	0x30ec
+#define PHYSR_UP_2G5	0x3adc
+#define PHYSR_UP_10M	0x30cc
+
+static void t_link_length(void)
+{
+	printf("[test] the link-up length comes from the register for the link's speed\n");
+	len_100m = 0x053b;	/* SW-A port 3, 100M: 59 m */
+	len_2g5 = 0x1414;	/* SW-A port 1, 2.5G: 5 m */
+	machine_detected.isRTL8373 = 1;
+
+	physr = PHYSR_UP_100M;
+	CHECK(cable_link_length(2) == 59, "100M: the low byte of 0xa880");
+	out_reset();
+	cable_length_show(2);
+	CHECK(strcmp(out_buf, "Cable length: about 59 m, from signal loss\n") == 0, "port show prints it");
+
+	physr = PHYSR_UP_2G5;
+	CHECK(cable_link_length(0) == 5, "2.5G: bits 9..2 of 0xacba");
+
+	physr = PHYSR_UP_1G;
+	CHECK(cable_link_length(0) == 0, "1G: not checked against a cable yet, none");
+	physr = PHYSR_UP_10M;
+	CHECK(cable_link_length(0) == 0, "10M: none");
+	physr = PHYSR_UP_100M & ~0x0004;
+	CHECK(cable_link_length(0) == 0, "link down: none");
+	out_reset();
+	cable_length_show(0);
+	CHECK(out_len == 0, "port show prints nothing without one");
+
+	physr = PHYSR_UP_100M;
+	machine_detected.isRTL8373 = 0;
+	CHECK(cable_link_length(0) == 0, "RTL8372 port 1: not one of the switch's own 2.5G PHYs");
+	CHECK(cable_link_length(4) == 59, "RTL8372 port 5: its RTL8224");
+	machine_detected.isRTL8373 = 1;
+}
+
 int main(void)
 {
 	printf("== rtl837x_cabletest.c tests ==\n");
 	t_plain();
 	t_time();
 	t_busy();
+	t_link_length();
 	printf("\n%d checks, %d failed\n", tests_run, tests_failed);
 	return tests_failed ? 1 : 0;
 }

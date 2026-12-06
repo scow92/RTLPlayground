@@ -26,21 +26,45 @@ A device still sending on a data pair during the test can also make that pair
 read short; a working link means it is not. The test cannot tell such readings
 from real faults, so the web UI never shows them as OK (see below).
 
+## Cable length while the link is up
+`port <n> show` ends with a line like
+```
+Cable length: about 21 m, from signal loss
+```
+when the PHY has a figure: it works the length out from how much the signal
+weakens along the cable, with nothing interrupted. These are the registers
+Realtek's own driver for its 2.5G PHYs reads (`rtl8125_get_cp_len` in the GPL
+r8125 driver): MMD 31 `0xa880`, metres in bits 7..0, on a 100M link, and
+`0xacba`, metres in bits 9..2, on a 2.5G link. The line is left out on a link
+at any other speed, on a port that is down and on a port without one of the
+switch's own 2.5G PHYs (the ports with the cable test). The driver reads the
+100M register on a 1G link too; that has not been checked against a cable
+yet, so 1G shows nothing.
+
+The figure is the length of standard solid cable that loses as much signal, so
+lossier cable reads long. Checked on 2026-12-06: a run of about 4 m read 5 m at
+2.5G; two cameras on Cat5e patch cable (thinner, stranded wire, which the
+cabling standards allow 1.2 to 1.5 times the loss of solid cable) read 21 m and
+59 m at 100M, where the cable test's echoes put their ends at 15.5 m and 40.4 m.
+Copper-clad aluminium reads long in the same way.
+
 ## Web UI
 The Ports tab has a Cable diagnostics table with one row per RJ45 port: its
 name, its link, the result of the link check, the result of the cable test,
 the distance to the nearest fault and the date and time of the test. Clicking a
-port opens four detail lines in the same columns: one per pair under Cable test
+port opens five detail lines in the same columns: one per pair under Cable test
 and Distance, and the link check's figures under Link check (link speed, the
-fastest speed both ends support, receive errors in the last 10 s and since the
-switch started). Under them, from the left edge, one line per finding says
+fastest speed both ends support, the cable length from signal loss, receive
+errors in the last 10 s and since the switch started). Under them, from the left edge, one line per finding says
 what it means: each fault (pairs with the same result share a line), the PoE
 pattern described below, a link slower than both ends support, and receive
 errors in the last 10 s. Red marks a fault, amber a warning.
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
-that came up slower (Slower) usually has a bad pair. It also reads the receive
+that came up slower (Slower) usually has a bad pair, and it takes the cable
+length from the same output (shown as ≈ n m; hovering over it explains where it
+comes from). It also reads the receive
 error counter (`rxB` in `/traffic.json`) twice, 10 s apart, and shows
 Errors +n when it rose.
 
