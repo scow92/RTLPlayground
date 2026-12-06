@@ -287,6 +287,7 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
         <div class="scrollx"><table class="t" id="ct-table" style="display:none;margin-top:10px">
           <thead><tr><th data-i18n="ct_pair">Pair</th><th data-i18n="ct_result">Result</th><th class="num" data-i18n="ct_dist">Distance</th></tr></thead>
           <tbody></tbody></table></div>
+        <p class="small" id="ct-joined" style="display:none;margin-top:8px" data-i18n="ct_joined_note">Pairs C and D are joined at the device: a 10/100 PoE device takes power over them, so this is normal and the distance is the cable length.</p>
         <p class="small mut" style="margin-top:8px" data-i18n="ct_note">Checks each wire pair of an RJ45 cable for an open or a short and estimates the distance to it. The link goes down for a few seconds during the test; PoE stays on.</p>
       </div>
     </section>
@@ -522,7 +523,7 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
             <button class="ctl pri" id="sy-ledapply" data-i18n="c_apply">Apply</button>
             <span class="small mut" id="sy-ledstate"></span>
           </div>
-          <p class="small mut" style="margin-top:8px" data-i18n="sy_led_note">Night hours follow the switch's clock, so they need NTP. A firmware update lights the LEDs. Save to flash to keep the setting after a restart.</p>
+          <p class="small mut" style="margin-top:8px" data-i18n="sy_led_note">Night hours follow the switch's clock, so they need NTP. The power LED is wired to the supply and stays on. A firmware update lights the LEDs. Save to flash to keep the setting after a restart.</p>
         </div>
         <div class="card"><h2 data-i18n="sy_password">Admin password</h2>
           <label class="row"><span class="lb" data-i18n="sy_newpw">New password</span><input class="in" id="sy-pw1" type="password" autocomplete="new-password"></label>

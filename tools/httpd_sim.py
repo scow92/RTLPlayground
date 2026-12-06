@@ -592,6 +592,10 @@ class Handler(SimpleHTTPRequestHandler):
                 return f"Logical Port: {port}\nNo cable test result".encode()
             if time.time() < state["cabletest"][1]:
                 return f"Logical Port: {port}\nCable test running".encode()
+            if any(p["port"] == port and p["on"] for p in self._api_poe()):
+                # a 10/100 PoE camera: its spare pairs are joined at its power input
+                return (f"Logical Port: {port}\nCable test port {port}\nPair A: ok\nPair B: ok\n"
+                        "Pair C: short at 15.5 m\nPair D: short at 15.2 m").encode()
             return (f"Logical Port: {port}\nCable test port {port}\nPair A: ok\nPair B: ok\n"
                     "Pair C: open at 12.5 m\nPair D: short to another pair at 3.0 m").encode()
 

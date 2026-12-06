@@ -38,7 +38,7 @@ var LANG = {
         sy_led_night: "Off at night",
         sy_led_from: "From",
         sy_led_to: "to",
-        sy_led_note: "Night hours follow the switch's clock, so they need NTP. A firmware update lights the LEDs. Save to flash to keep the setting after a restart.",
+        sy_led_note: "Night hours follow the switch's clock, so they need NTP. The power LED is wired to the supply and stays on. A firmware update lights the LEDs. Save to flash to keep the setting after a restart.",
         sy_led_dark: "The LEDs are off now",
         sy_led_lit: "The LEDs are on now",
         sy_led_notime: "Night hours wait for the time from NTP",
@@ -63,6 +63,8 @@ var LANG = {
         ct_cross: "Short to another pair",
         ct_mismatch: "Impedance mismatch",
         ct_unknown: "Unknown",
+        ct_joined: "Joined at the device (PoE)",
+        ct_joined_note: "Pairs C and D are joined at the device: a 10/100 PoE device takes power over them, so this is normal and the distance is the cable length.",
         poe_all_off_q: "Every device powered by this switch loses its power.",
         poe_admin: "Enabled",
         poe_on: "Powered",
@@ -501,7 +503,7 @@ var LANG = {
         sy_led_night: "夜間は消灯",
         sy_led_from: "開始",
         sy_led_to: "終了",
-        sy_led_note: "夜間の時間帯はスイッチの時計に従うため、NTP が必要です。ファームウェア更新時は LED が点灯します。再起動後も設定を保持するにはフラッシュに保存してください。",
+        sy_led_note: "夜間の時間帯はスイッチの時計に従うため、NTP が必要です。電源 LED は電源に直結しているため消灯しません。ファームウェア更新時は LED が点灯します。再起動後も設定を保持するにはフラッシュに保存してください。",
         sy_led_dark: "現在 LED は消灯中",
         sy_led_lit: "現在 LED は点灯中",
         sy_led_notime: "夜間設定は NTP の時刻待ちです",
@@ -526,6 +528,8 @@ var LANG = {
         ct_cross: "他のペアと短絡",
         ct_mismatch: "インピーダンス不整合",
         ct_unknown: "不明",
+        ct_joined: "機器側で結線 (PoE)",
+        ct_joined_note: "ペア C と D は機器側で結線されています。10/100 の PoE 機器はこのペアから給電を受けるため正常で、距離はケーブル長です。",
         poe_all_off_q: "このスイッチから給電されているすべての機器の電源が切れます。",
         poe_admin: "有効",
         poe_on: "給電中",
@@ -865,7 +869,7 @@ var LANG = {
         sy_led_night: "夜间关闭",
         sy_led_from: "从",
         sy_led_to: "到",
-        sy_led_note: "夜间时段按交换机时钟计算，因此需要 NTP。固件更新时 LED 会点亮。保存到 Flash 后重启仍保留设置。",
+        sy_led_note: "夜间时段按交换机时钟计算，因此需要 NTP。电源 LED 直接接在电源上，始终亮着。固件更新时 LED 会点亮。保存到 Flash 后重启仍保留设置。",
         sy_led_dark: "LED 当前已关闭",
         sy_led_lit: "LED 当前已开启",
         sy_led_notime: "夜间时段正在等待 NTP 时间",
@@ -890,6 +894,8 @@ var LANG = {
         ct_cross: "与其他线对短路",
         ct_mismatch: "阻抗不匹配",
         ct_unknown: "未知",
+        ct_joined: "在设备端相连 (PoE)",
+        ct_joined_note: "线对 C 和 D 在设备端相连：10/100 PoE 设备通过它们取电，这是正常的，距离即线缆长度。",
         poe_all_off_q: "此交换机供电的所有设备都将断电。",
         poe_admin: "启用",
         poe_on: "供电中",
@@ -1303,7 +1309,7 @@ var LANG = {
         sy_led_night: "Apagados de noche",
         sy_led_from: "De",
         sy_led_to: "a",
-        sy_led_note: "El horario nocturno sigue el reloj del switch, así que necesita NTP. Una actualización de firmware enciende los LED. Guarda en flash para conservar el ajuste tras un reinicio.",
+        sy_led_note: "El horario nocturno sigue el reloj del switch, así que necesita NTP. El LED de alimentación va directo a la fuente y sigue encendido. Una actualización de firmware enciende los LED. Guarda en flash para conservar el ajuste tras un reinicio.",
         sy_led_dark: "Los LED están apagados ahora",
         sy_led_lit: "Los LED están encendidos ahora",
         sy_led_notime: "El horario nocturno espera la hora de NTP",
@@ -1328,6 +1334,8 @@ var LANG = {
         ct_cross: "Cortocircuito con otro par",
         ct_mismatch: "Impedancia incorrecta",
         ct_unknown: "Desconocido",
+        ct_joined: "Unidos en el equipo (PoE)",
+        ct_joined_note: "Los pares C y D están unidos en el equipo: un equipo PoE 10/100 recibe la alimentación por ellos, así que es normal y la distancia es la longitud del cable.",
         poe_all_off_q: "Todos los dispositivos alimentados por este switch pierden la alimentación.",
         poe_admin: "Activado",
         poe_on: "Alimentado",
@@ -1747,7 +1755,7 @@ var LANG = {
         sy_led_night: "Éteintes la nuit",
         sy_led_from: "De",
         sy_led_to: "à",
-        sy_led_note: "Les heures de nuit suivent l'horloge du switch et nécessitent donc NTP. Une mise à jour du firmware rallume les LED. Enregistrez en flash pour conserver le réglage après un redémarrage.",
+        sy_led_note: "Les heures de nuit suivent l'horloge du switch et nécessitent donc NTP. La LED d'alimentation est reliée directement à l'alimentation et reste allumée. Une mise à jour du firmware rallume les LED. Enregistrez en flash pour conserver le réglage après un redémarrage.",
         sy_led_dark: "Les LED sont éteintes",
         sy_led_lit: "Les LED sont allumées",
         sy_led_notime: "Les heures de nuit attendent l'heure NTP",
@@ -1772,6 +1780,8 @@ var LANG = {
         ct_cross: "Court-circuit avec une autre paire",
         ct_mismatch: "Défaut d'impédance",
         ct_unknown: "Inconnu",
+        ct_joined: "Reliées à l'appareil (PoE)",
+        ct_joined_note: "Les paires C et D sont reliées dans l'appareil : un appareil PoE 10/100 est alimenté par elles. C'est normal et la distance est la longueur du câble.",
         poe_all_off_q: "Tous les appareils alimentés par ce switch perdent leur alimentation.",
         poe_admin: "Activé",
         poe_on: "Alimenté",
@@ -2188,7 +2198,7 @@ var LANG = {
         sy_led_night: "Nachts aus",
         sy_led_from: "Von",
         sy_led_to: "bis",
-        sy_led_note: "Die Nachtzeit richtet sich nach der Uhr des Switches und braucht daher NTP. Ein Firmware-Update schaltet die LEDs ein. Im Flash speichern, damit die Einstellung einen Neustart übersteht.",
+        sy_led_note: "Die Nachtzeit richtet sich nach der Uhr des Switches und braucht daher NTP. Die Power-LED hängt direkt an der Versorgung und bleibt an. Ein Firmware-Update schaltet die LEDs ein. Im Flash speichern, damit die Einstellung einen Neustart übersteht.",
         sy_led_dark: "Die LEDs sind jetzt aus",
         sy_led_lit: "Die LEDs sind jetzt an",
         sy_led_notime: "Die Nachtzeit wartet auf die Uhrzeit von NTP",
@@ -2213,6 +2223,8 @@ var LANG = {
         ct_cross: "Kurzschluss zu einem anderen Paar",
         ct_mismatch: "Impedanzfehler",
         ct_unknown: "Unbekannt",
+        ct_joined: "Am Gerät verbunden (PoE)",
+        ct_joined_note: "Die Paare C und D sind am Gerät verbunden: Ein 10/100-PoE-Gerät bezieht darüber Strom. Das ist normal, die Entfernung ist die Kabellänge.",
         poe_all_off_q: "Alle von diesem Switch versorgten Geräte verlieren ihre Stromversorgung.",
         poe_admin: "Aktiviert",
         poe_on: "Versorgt",
@@ -3551,33 +3563,70 @@ function ctPorts() {
     });
 }
 
-function ctShow(txt) {
+/* A 10/100 PoE device joins the two wires of each spare pair (C, D) at its
+ * power input, as 802.3af/at requires it to take power on either pair set:
+ * the test reads that as a short on C and D at the far end of the cable. */
+function ctJoined(res, powered) {
+    var c = res.C,
+        d = res.D;
+    return powered && c && d && c.key === "ct_short" && d.key === "ct_short" &&
+        Math.abs(c.m - d.m) <= 2;
+}
+
+function ctShow(txt, powered) {
     var tb = $("ct-table").tBodies[0];
     tb.innerHTML = "";
-    var rows = 0;
+    var res = {},
+        order = [];
     txt.split("\n").forEach(function(l) {
         var m = l.match(/^Pair ([A-D]): (.+)$/);
         if (!m) return;
-        var key = "ct_unknown",
-            dist = "-";
+        var key = "ct_unknown";
         CT_RESULTS.forEach(function(r) {
             if (key === "ct_unknown" && r[0].test(m[2])) key = r[1];
         });
         var d = m[2].match(/at ([\d.]+) m$/);
-        if (d) dist = d[1] + " m";
+        res[m[1]] = {
+            key: key,
+            m: d ? parseFloat(d[1]) : NaN,
+            dist: d ? d[1] + " m" : "-"
+        };
+        order.push(m[1]);
+    });
+    var joined = ctJoined(res, powered);
+    order.forEach(function(p) {
+        var r = res[p],
+            key = r.key,
+            cls = key === "ct_ok" ? "badge ok" : key === "ct_unknown" ? "badge" : "badge bad";
+        if (joined && (p === "C" || p === "D")) {
+            key = "ct_joined";
+            cls = "badge ok";
+        }
         var tr = tb.insertRow();
-        tr.insertCell().textContent = m[1];
+        tr.insertCell().textContent = p;
         tr.insertCell().appendChild(h("span", {
-            class: key === "ct_ok" ? "badge ok" : key === "ct_unknown" ? "badge" : "badge bad",
+            class: cls,
             text: t(key)
         }));
         var c = tr.insertCell();
         c.className = "num";
-        c.textContent = dist;
-        rows++;
+        c.textContent = r.dist;
     });
-    $("ct-table").style.display = rows ? "" : "none";
-    return rows;
+    $("ct-table").style.display = order.length ? "" : "none";
+    $("ct-joined").style.display = joined ? "" : "none";
+    return order.length;
+}
+
+/* Whether PoE powers a device on the port; false when it cannot be told. */
+function ctPowered(port) {
+    if (!S.info || !S.info.poe) return Promise.resolve(false);
+    return getJSON("/poe.json").then(function(list) {
+        return list.some(function(p) {
+            return String(p.port) === String(port) && p.on;
+        });
+    }).catch(function() {
+        return false;
+    });
 }
 
 function ctPoll(port, until) {
@@ -3612,6 +3661,7 @@ $("ct-run").addEventListener("click", function() {
         btn.disabled = true;
         st.textContent = t("ct_running");
         $("ct-table").style.display = "none";
+        $("ct-joined").style.display = "none";
         postCmd("port " + port + " cabletest", true).then(function(r) {
             var txt = r.body || "";
             if (/Port is off/.test(txt)) throw new Error(t("ct_off"));
@@ -3619,9 +3669,11 @@ $("ct-run").addEventListener("click", function() {
             return ctPoll(port, Date.now() + 20000);
         }).then(function(txt) {
             if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
-            st.textContent = ctShow(txt) ? t("ct_done", {
-                p: port
-            }) : t("ct_none");
+            return ctPowered(port).then(function(powered) {
+                st.textContent = ctShow(txt, powered) ? t("ct_done", {
+                    p: port
+                }) : t("ct_none");
+            });
         }).catch(function(e) {
             st.textContent = e.message || String(e);
         }).then(function() {
