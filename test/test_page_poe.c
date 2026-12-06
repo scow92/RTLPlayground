@@ -70,6 +70,8 @@ static const struct port_status measured[8] = {
 	{ 0, 0, 0xff,  0,   0 },
 };
 static const struct port_status *table = measured;
+/* poe_cycle.c is not linked: port 8 (bit 7) is off for a `poe port 8 cycle`. */
+__xdata uint8_t poe_cycling = 0x80;
 static int get_calls, order_ok;
 
 void poe_get_port(void)
@@ -100,14 +102,14 @@ static void poe_json(void)
 static void t_poe_json(void)
 {
 	static const char want[] =
-		"[{\"port\":1,\"admin\":1,\"on\":1,\"class\":4,\"v\":51,\"ma\":157},"
-		"{\"port\":2,\"admin\":1,\"on\":1,\"class\":4,\"v\":51,\"ma\":136},"
-		"{\"port\":3,\"admin\":1,\"on\":1,\"class\":0,\"v\":51,\"ma\":35},"
-		"{\"port\":4,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0},"
-		"{\"port\":5,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0},"
-		"{\"port\":6,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0},"
-		"{\"port\":7,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0},"
-		"{\"port\":8,\"admin\":0,\"on\":0,\"class\":255,\"v\":0,\"ma\":0}]";
+		"[{\"port\":1,\"admin\":1,\"on\":1,\"class\":4,\"v\":51,\"ma\":157,\"cyc\":0},"
+		"{\"port\":2,\"admin\":1,\"on\":1,\"class\":4,\"v\":51,\"ma\":136,\"cyc\":0},"
+		"{\"port\":3,\"admin\":1,\"on\":1,\"class\":0,\"v\":51,\"ma\":35,\"cyc\":0},"
+		"{\"port\":4,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0,\"cyc\":0},"
+		"{\"port\":5,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0,\"cyc\":0},"
+		"{\"port\":6,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0,\"cyc\":0},"
+		"{\"port\":7,\"admin\":1,\"on\":0,\"class\":255,\"v\":0,\"ma\":0,\"cyc\":0},"
+		"{\"port\":8,\"admin\":0,\"on\":0,\"class\":255,\"v\":0,\"ma\":0,\"cyc\":1}]";
 
 	printf("[test] /poe.json lists every PoE port from the driver's status\n");
 	table = measured;
@@ -116,7 +118,7 @@ static void t_poe_json(void)
 	CHECK(!strncmp((const char *)outbuf, "HTTP/1.1 200 OK\r\n", 17)
 	      && strstr((const char *)outbuf, "Content-Type: application/json\r\n"),
 	      "200 with the JSON header of the other routes");
-	CHECK(!strcmp(body(), want), "body is the documented array, field for field");
+	CHECK(!strcmp(body(), want), "body is the documented array, field for field, \"cyc\":1 on the port being cycled");
 	CHECK(get_calls == MACHINE_NUM_RJ45 && order_ok,
 	      "poe_get_port() once per port, ports 0..7 in order");
 	CHECK(balanced(), "valid JSON");
@@ -133,11 +135,11 @@ static void t_poe_json_wide(void)
 	printf("[test] /poe.json prints class 8 and currents above 999 mA in full\n");
 	table = wide;
 	poe_json();
-	CHECK(has("{\"port\":1,\"admin\":1,\"on\":1,\"class\":8,\"v\":57,\"ma\":1250}"),
+	CHECK(has("{\"port\":1,\"admin\":1,\"on\":1,\"class\":8,\"v\":57,\"ma\":1250,"),
 	      "class 8, 57 V, 1250 mA");
-	CHECK(has("{\"port\":2,\"admin\":1,\"on\":1,\"class\":1,\"v\":44,\"ma\":9}"),
+	CHECK(has("{\"port\":2,\"admin\":1,\"on\":1,\"class\":1,\"v\":44,\"ma\":9,"),
 	      "single-digit current");
-	CHECK(has("{\"port\":3,\"admin\":0,\"on\":0,\"class\":0,\"v\":0,\"ma\":0}"),
+	CHECK(has("{\"port\":3,\"admin\":0,\"on\":0,\"class\":0,\"v\":0,\"ma\":0,"),
 	      "a zeroed entry stays a number, never empty");
 	CHECK(balanced(), "valid JSON");
 	table = measured;

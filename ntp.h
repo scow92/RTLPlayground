@@ -35,6 +35,10 @@ void ntp_start(void) __banked;
 void ntp_stop(void) __banked;
 void ntp_show(void) __banked __reentrant;
 void ntp_show_time(void) __banked __reentrant;
+/* Local minutes since midnight (time zone and DST applied), or NTP_NO_TIME
+ * before the first synchronisation. */
+#define NTP_NO_TIME 0xffff
+uint16_t ntp_local_minutes(void) __banked __reentrant;
 void ntp_callback(uint16_t lport) __banked __reentrant;
 void ntp_parse(void) __banked __reentrant;
 

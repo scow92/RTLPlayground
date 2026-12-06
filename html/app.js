@@ -29,6 +29,40 @@ var LANG = {
         poe_reload_q: "Every PoE port loses power while the PoE controller restarts, for 5 to 15 s, and comes back on.",
         poe_off_t: "PoE off on port {p}",
         poe_off_q: "The device on port {p} loses its power.",
+        poe_cycle: "Power cycle",
+        poe_cycle_t: "Restart the device on port {p}",
+        poe_cycle_q: "Port {p} loses its power for 5 s and the switch turns it back on by itself, so this also works for the access point you are connected through.",
+        poe_cycling: "Restarting",
+        sy_leds: "Front LEDs",
+        sy_led_on: "LEDs on",
+        sy_led_night: "Off at night",
+        sy_led_from: "From",
+        sy_led_to: "to",
+        sy_led_note: "Night hours follow the switch's clock, so they need NTP. A firmware update lights the LEDs. Save to flash to keep the setting after a restart.",
+        sy_led_dark: "The LEDs are off now",
+        sy_led_lit: "The LEDs are on now",
+        sy_led_notime: "Night hours wait for the time from NTP",
+        sy_led_err: "Enter two different times",
+        ct_title: "Cable test",
+        ct_run: "Run test",
+        ct_pair: "Pair",
+        ct_result: "Result",
+        ct_dist: "Distance",
+        ct_note: "Checks each wire pair of an RJ45 cable for an open or a short and estimates the distance to it. The link goes down for a few seconds during the test; PoE stays on.",
+        ct_q_t: "Cable test on port {p}",
+        ct_q: "The link on this port goes down for a few seconds while the cable is measured. PoE stays on.",
+        ct_running: "Testing…",
+        ct_done: "Result for port {p}",
+        ct_none: "No result",
+        ct_timeout: "No result: the test timed out",
+        ct_off: "The port is switched off",
+        ct_nophy: "This port has no cable test",
+        ct_ok: "OK",
+        ct_open: "Open",
+        ct_short: "Short",
+        ct_cross: "Short to another pair",
+        ct_mismatch: "Impedance mismatch",
+        ct_unknown: "Unknown",
         poe_all_off_q: "Every device powered by this switch loses its power.",
         poe_admin: "Enabled",
         poe_on: "Powered",
@@ -458,6 +492,40 @@ var LANG = {
         poe_reload_q: "PoE コントローラの再起動中（5〜15 秒）、すべての PoE ポートの給電が止まり、その後再開します。",
         poe_off_t: "ポート {p} の PoE をオフ",
         poe_off_q: "ポート {p} の機器への給電が止まります。",
+        poe_cycle: "電源再投入",
+        poe_cycle_t: "ポート {p} の機器を再起動",
+        poe_cycle_q: "ポート {p} の給電を 5 秒止め、スイッチ自身が再び給電します。接続に使っているアクセスポイントでも使えます。",
+        poe_cycling: "再起動中",
+        sy_leds: "前面 LED",
+        sy_led_on: "LED オン",
+        sy_led_night: "夜間は消灯",
+        sy_led_from: "開始",
+        sy_led_to: "終了",
+        sy_led_note: "夜間の時間帯はスイッチの時計に従うため、NTP が必要です。ファームウェア更新時は LED が点灯します。再起動後も設定を保持するにはフラッシュに保存してください。",
+        sy_led_dark: "現在 LED は消灯中",
+        sy_led_lit: "現在 LED は点灯中",
+        sy_led_notime: "夜間設定は NTP の時刻待ちです",
+        sy_led_err: "異なる 2 つの時刻を入力してください",
+        ct_title: "ケーブルテスト",
+        ct_run: "テスト開始",
+        ct_pair: "ペア",
+        ct_result: "結果",
+        ct_dist: "距離",
+        ct_note: "RJ45 ケーブルの各ペアの断線・短絡を調べ、その位置までの距離を推定します。テスト中は数秒間リンクが切れます。PoE は止まりません。",
+        ct_q_t: "ポート {p} のケーブルテスト",
+        ct_q: "ケーブルの測定中、このポートのリンクが数秒間切れます。PoE は止まりません。",
+        ct_running: "テスト中…",
+        ct_done: "ポート {p} の結果",
+        ct_none: "結果なし",
+        ct_timeout: "結果なし：タイムアウト",
+        ct_off: "ポートがオフです",
+        ct_nophy: "このポートはケーブルテストに対応していません",
+        ct_ok: "正常",
+        ct_open: "断線",
+        ct_short: "短絡",
+        ct_cross: "他のペアと短絡",
+        ct_mismatch: "インピーダンス不整合",
+        ct_unknown: "不明",
         poe_all_off_q: "このスイッチから給電されているすべての機器の電源が切れます。",
         poe_admin: "有効",
         poe_on: "給電中",
@@ -788,6 +856,40 @@ var LANG = {
         poe_reload_q: "PoE 控制器重启期间（5 到 15 秒）所有 PoE 端口断电，之后恢复供电。",
         poe_off_t: "关闭端口 {p} 的 PoE",
         poe_off_q: "端口 {p} 上的设备将断电。",
+        poe_cycle: "断电重启",
+        poe_cycle_t: "重启端口 {p} 上的设备",
+        poe_cycle_q: "端口 {p} 断电 5 秒，然后由交换机自行恢复供电，因此对你正在连接的接入点也有效。",
+        poe_cycling: "重启中",
+        sy_leds: "前面板 LED",
+        sy_led_on: "LED 开启",
+        sy_led_night: "夜间关闭",
+        sy_led_from: "从",
+        sy_led_to: "到",
+        sy_led_note: "夜间时段按交换机时钟计算，因此需要 NTP。固件更新时 LED 会点亮。保存到 Flash 后重启仍保留设置。",
+        sy_led_dark: "LED 当前已关闭",
+        sy_led_lit: "LED 当前已开启",
+        sy_led_notime: "夜间时段正在等待 NTP 时间",
+        sy_led_err: "请输入两个不同的时间",
+        ct_title: "线缆测试",
+        ct_run: "开始测试",
+        ct_pair: "线对",
+        ct_result: "结果",
+        ct_dist: "距离",
+        ct_note: "检查 RJ45 线缆每个线对是否断路或短路，并估算到故障点的距离。测试期间链路会断开几秒；PoE 保持供电。",
+        ct_q_t: "端口 {p} 的线缆测试",
+        ct_q: "测量线缆期间该端口链路会断开几秒。PoE 保持供电。",
+        ct_running: "测试中…",
+        ct_done: "端口 {p} 的结果",
+        ct_none: "无结果",
+        ct_timeout: "无结果：测试超时",
+        ct_off: "端口已关闭",
+        ct_nophy: "此端口不支持线缆测试",
+        ct_ok: "正常",
+        ct_open: "断路",
+        ct_short: "短路",
+        ct_cross: "与其他线对短路",
+        ct_mismatch: "阻抗不匹配",
+        ct_unknown: "未知",
         poe_all_off_q: "此交换机供电的所有设备都将断电。",
         poe_admin: "启用",
         poe_on: "供电中",
@@ -1192,6 +1294,40 @@ var LANG = {
         poe_reload_q: "Todos los puertos PoE pierden la alimentación mientras el controlador PoE se reinicia, de 5 a 15 s, y vuelven a encenderse.",
         poe_off_t: "PoE apagado en el puerto {p}",
         poe_off_q: "El dispositivo del puerto {p} pierde la alimentación.",
+        poe_cycle: "Reiniciar",
+        poe_cycle_t: "Reiniciar el dispositivo del puerto {p}",
+        poe_cycle_q: "El puerto {p} pierde la alimentación durante 5 s y el switch la vuelve a encender por sí mismo, así que también funciona con el punto de acceso por el que estás conectado.",
+        poe_cycling: "Reiniciando",
+        sy_leds: "LED frontales",
+        sy_led_on: "LED encendidos",
+        sy_led_night: "Apagados de noche",
+        sy_led_from: "De",
+        sy_led_to: "a",
+        sy_led_note: "El horario nocturno sigue el reloj del switch, así que necesita NTP. Una actualización de firmware enciende los LED. Guarda en flash para conservar el ajuste tras un reinicio.",
+        sy_led_dark: "Los LED están apagados ahora",
+        sy_led_lit: "Los LED están encendidos ahora",
+        sy_led_notime: "El horario nocturno espera la hora de NTP",
+        sy_led_err: "Introduce dos horas distintas",
+        ct_title: "Prueba de cable",
+        ct_run: "Iniciar prueba",
+        ct_pair: "Par",
+        ct_result: "Resultado",
+        ct_dist: "Distancia",
+        ct_note: "Comprueba cada par de un cable RJ45 en busca de un corte o un cortocircuito y estima la distancia hasta él. El enlace cae unos segundos durante la prueba; PoE sigue encendido.",
+        ct_q_t: "Prueba de cable en el puerto {p}",
+        ct_q: "El enlace de este puerto cae unos segundos mientras se mide el cable. PoE sigue encendido.",
+        ct_running: "Probando…",
+        ct_done: "Resultado del puerto {p}",
+        ct_none: "Sin resultado",
+        ct_timeout: "Sin resultado: la prueba agotó el tiempo",
+        ct_off: "El puerto está apagado",
+        ct_nophy: "Este puerto no admite la prueba de cable",
+        ct_ok: "OK",
+        ct_open: "Abierto",
+        ct_short: "Cortocircuito",
+        ct_cross: "Cortocircuito con otro par",
+        ct_mismatch: "Impedancia incorrecta",
+        ct_unknown: "Desconocido",
         poe_all_off_q: "Todos los dispositivos alimentados por este switch pierden la alimentación.",
         poe_admin: "Activado",
         poe_on: "Alimentado",
@@ -1602,6 +1738,40 @@ var LANG = {
         poe_reload_q: "Tous les ports PoE perdent l'alimentation pendant le redémarrage du contrôleur PoE, de 5 à 15 s, puis se rallument.",
         poe_off_t: "PoE éteint sur le port {p}",
         poe_off_q: "L'appareil du port {p} perd son alimentation.",
+        poe_cycle: "Redémarrer",
+        poe_cycle_t: "Redémarrer l'appareil du port {p}",
+        poe_cycle_q: "Le port {p} est privé d'alimentation pendant 5 s, puis le switch le rallume lui-même : cela fonctionne aussi pour le point d'accès par lequel vous êtes connecté.",
+        poe_cycling: "Redémarrage",
+        sy_leds: "LED en façade",
+        sy_led_on: "LED allumées",
+        sy_led_night: "Éteintes la nuit",
+        sy_led_from: "De",
+        sy_led_to: "à",
+        sy_led_note: "Les heures de nuit suivent l'horloge du switch et nécessitent donc NTP. Une mise à jour du firmware rallume les LED. Enregistrez en flash pour conserver le réglage après un redémarrage.",
+        sy_led_dark: "Les LED sont éteintes",
+        sy_led_lit: "Les LED sont allumées",
+        sy_led_notime: "Les heures de nuit attendent l'heure NTP",
+        sy_led_err: "Saisissez deux heures différentes",
+        ct_title: "Test de câble",
+        ct_run: "Lancer le test",
+        ct_pair: "Paire",
+        ct_result: "Résultat",
+        ct_dist: "Distance",
+        ct_note: "Vérifie chaque paire d'un câble RJ45 (coupure ou court-circuit) et estime la distance jusqu'au défaut. Le lien tombe quelques secondes pendant le test ; le PoE reste actif.",
+        ct_q_t: "Test de câble sur le port {p}",
+        ct_q: "Le lien de ce port tombe quelques secondes pendant la mesure du câble. Le PoE reste actif.",
+        ct_running: "Test en cours…",
+        ct_done: "Résultat du port {p}",
+        ct_none: "Aucun résultat",
+        ct_timeout: "Aucun résultat : délai dépassé",
+        ct_off: "Le port est désactivé",
+        ct_nophy: "Ce port n'a pas de test de câble",
+        ct_ok: "OK",
+        ct_open: "Coupure",
+        ct_short: "Court-circuit",
+        ct_cross: "Court-circuit avec une autre paire",
+        ct_mismatch: "Défaut d'impédance",
+        ct_unknown: "Inconnu",
         poe_all_off_q: "Tous les appareils alimentés par ce switch perdent leur alimentation.",
         poe_admin: "Activé",
         poe_on: "Alimenté",
@@ -2009,6 +2179,40 @@ var LANG = {
         poe_reload_q: "Alle PoE-Ports sind ohne Strom, während der PoE-Controller neu startet (5 bis 15 s), und schalten sich danach wieder ein.",
         poe_off_t: "PoE aus an Port {p}",
         poe_off_q: "Das Gerät an Port {p} verliert seine Stromversorgung.",
+        poe_cycle: "Neu starten",
+        poe_cycle_t: "Gerät an Port {p} neu starten",
+        poe_cycle_q: "Port {p} ist 5 s ohne Strom, danach schaltet der Switch ihn selbst wieder ein. Das klappt auch beim Access Point, über den Sie verbunden sind.",
+        poe_cycling: "Startet neu",
+        sy_leds: "LEDs an der Front",
+        sy_led_on: "LEDs an",
+        sy_led_night: "Nachts aus",
+        sy_led_from: "Von",
+        sy_led_to: "bis",
+        sy_led_note: "Die Nachtzeit richtet sich nach der Uhr des Switches und braucht daher NTP. Ein Firmware-Update schaltet die LEDs ein. Im Flash speichern, damit die Einstellung einen Neustart übersteht.",
+        sy_led_dark: "Die LEDs sind jetzt aus",
+        sy_led_lit: "Die LEDs sind jetzt an",
+        sy_led_notime: "Die Nachtzeit wartet auf die Uhrzeit von NTP",
+        sy_led_err: "Zwei verschiedene Uhrzeiten eingeben",
+        ct_title: "Kabeltest",
+        ct_run: "Test starten",
+        ct_pair: "Paar",
+        ct_result: "Ergebnis",
+        ct_dist: "Entfernung",
+        ct_note: "Prüft jedes Adernpaar eines RJ45-Kabels auf Unterbrechung oder Kurzschluss und schätzt die Entfernung dorthin. Die Verbindung fällt während des Tests einige Sekunden aus; PoE bleibt an.",
+        ct_q_t: "Kabeltest an Port {p}",
+        ct_q: "Die Verbindung an diesem Port fällt für einige Sekunden aus, während das Kabel gemessen wird. PoE bleibt an.",
+        ct_running: "Test läuft…",
+        ct_done: "Ergebnis für Port {p}",
+        ct_none: "Kein Ergebnis",
+        ct_timeout: "Kein Ergebnis: Zeitüberschreitung",
+        ct_off: "Der Port ist ausgeschaltet",
+        ct_nophy: "Dieser Port hat keinen Kabeltest",
+        ct_ok: "OK",
+        ct_open: "Unterbrochen",
+        ct_short: "Kurzschluss",
+        ct_cross: "Kurzschluss zu einem anderen Paar",
+        ct_mismatch: "Impedanzfehler",
+        ct_unknown: "Unbekannt",
         poe_all_off_q: "Alle von diesem Switch versorgten Geräte verlieren ihre Stromversorgung.",
         poe_admin: "Aktiviert",
         poe_on: "Versorgt",
@@ -2575,6 +2779,7 @@ var CONF_CMDS = [
     /^port\s+\d+\s+name(\s+\S+)?$/,
     /^port\s+\d+\s+lldp\s+(permit|block)+$/,
     /^poe\s+port\s+\d+\s+(on|off)$/, /^poe\s+global\s+(on|off)$/,
+    /^led\s+(on|off)$/, /^led\s+night\s+(([01]?\d|2[0-3]):[0-5]\d\s+([01]?\d|2[0-3]):[0-5]\d|off)$/,
     /^eee\s+(on|off)(\s+\d+)?(\s+(100m|1g|2g5))?$/,
     /^mirror(\s+\d+)(\s+\d+[tr]?)+$/, /^mirror\s+off$/,
     /^lag\s+[1-4](\s+\d+)+$/, /^lag\s+[1-4]\s+d$/,
@@ -3321,10 +3526,115 @@ function portsLldp() {
         });
     }).catch(function() {});
 }
+/* Cable test: `port <n> cabletest` starts it (the firmware silences the link
+ * for 1 s, then measures), `port <n> cabletest show` prints "Cable test
+ * running" until the result is there:
+ *   Cable test port 3 / Pair A: ok / Pair B: open at 12.5 m / ...
+ * The firmware prints English; the lines are parsed here and shown
+ * translated. RJ45 ports only. */
+var CT_RESULTS = [
+    [/^ok$/, "ct_ok"],
+    [/^open at /, "ct_open"],
+    [/^short to another pair at /, "ct_cross"],
+    [/^short at /, "ct_short"],
+    [/^impedance mismatch at /, "ct_mismatch"],
+];
+
+function ctPorts() {
+    var sel = $("ct-port");
+    if (sel.options.length || !S.ports) return;
+    S.ports.forEach(function(p) {
+        if (!p.isSFP) sel.appendChild(h("option", {
+            value: String(p.port),
+            text: portLabel(p)
+        }));
+    });
+}
+
+function ctShow(txt) {
+    var tb = $("ct-table").tBodies[0];
+    tb.innerHTML = "";
+    var rows = 0;
+    txt.split("\n").forEach(function(l) {
+        var m = l.match(/^Pair ([A-D]): (.+)$/);
+        if (!m) return;
+        var key = "ct_unknown",
+            dist = "-";
+        CT_RESULTS.forEach(function(r) {
+            if (key === "ct_unknown" && r[0].test(m[2])) key = r[1];
+        });
+        var d = m[2].match(/at ([\d.]+) m$/);
+        if (d) dist = d[1] + " m";
+        var tr = tb.insertRow();
+        tr.insertCell().textContent = m[1];
+        tr.insertCell().appendChild(h("span", {
+            class: key === "ct_ok" ? "badge ok" : key === "ct_unknown" ? "badge" : "badge bad",
+            text: t(key)
+        }));
+        var c = tr.insertCell();
+        c.className = "num";
+        c.textContent = dist;
+        rows++;
+    });
+    $("ct-table").style.display = rows ? "" : "none";
+    return rows;
+}
+
+function ctPoll(port, until) {
+    // api(), not postCmd(): a request lost while the link is down for the
+    // test is expected and retried, not an error to toast.
+    return api("/cmd", {
+        method: "POST",
+        body: "port " + port + " cabletest show"
+    }).then(function(r) {
+        var txt = r.body || "";
+        if (!r.ok || /Cable test running/.test(txt)) throw new Error("running");
+        return txt;
+    }).catch(function(e) {
+        // Running, or the link through this port is down for the test.
+        if (Date.now() > until) throw new Error(t("ct_timeout"));
+        return new Promise(function(res) {
+            setTimeout(res, 1000)
+        }).then(function() {
+            return ctPoll(port, until)
+        });
+    });
+}
+
+$("ct-run").addEventListener("click", function() {
+    var port = $("ct-port").value;
+    if (!port) return;
+    confirmModal(t("ct_q_t", {
+        p: port
+    }), t("ct_q"), function() {
+        var btn = $("ct-run"),
+            st = $("ct-state");
+        btn.disabled = true;
+        st.textContent = t("ct_running");
+        $("ct-table").style.display = "none";
+        postCmd("port " + port + " cabletest", true).then(function(r) {
+            var txt = r.body || "";
+            if (/Port is off/.test(txt)) throw new Error(t("ct_off"));
+            if (/No cable test on this PHY/.test(txt)) throw new Error(t("ct_nophy"));
+            return ctPoll(port, Date.now() + 20000);
+        }).then(function(txt) {
+            if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
+            st.textContent = ctShow(txt) ? t("ct_done", {
+                p: port
+            }) : t("ct_none");
+        }).catch(function(e) {
+            st.textContent = e.message || String(e);
+        }).then(function() {
+            btn.disabled = false;
+        });
+    });
+});
+
 tabHooks.ports = {
     enter: function() {
         needPorts(function() {
             buildPorts();
+            ctPorts();
             portsLldp()
         })
     },
@@ -4911,8 +5221,8 @@ function poeLoad() {
             sw.firstChild.checked = !!p.admin;
             tr.insertCell().appendChild(sw);
             tr.insertCell().appendChild(h("span", {
-                class: p.on ? "badge ok" : "badge",
-                text: p.on ? t("c_yes") : t("c_no")
+                class: p.cyc ? "badge warn" : p.on ? "badge ok" : "badge",
+                text: p.cyc ? t("poe_cycling") : p.on ? t("c_yes") : t("c_no")
             }));
             [p.on ? String(p.class) : "-",
                 p.on ? p.v + " V" : "-",
@@ -4923,6 +5233,23 @@ function poeLoad() {
                 c.textContent = v;
                 if (i) c.className = "num";
             });
+            /* The switch turns the port back on by itself (poe port <n>
+             * cycle), so the restart completes even when the device is the
+             * access point this page is reached through. */
+            var cyc = tr.insertCell().appendChild(h("button", {
+                class: "ctl",
+                text: t("poe_cycle"),
+                onclick: function() {
+                    confirmModal(t("poe_cycle_t", {
+                        p: p.port
+                    }), t("poe_cycle_q", {
+                        p: p.port
+                    }), function() {
+                        poeCmd("poe port " + p.port + " cycle").catch(function() {});
+                    });
+                }
+            }));
+            cyc.disabled = !p.admin || !!p.cyc;
         });
         $("poe_total").textContent = t("poe_total", {
             w: total.toFixed(1)
@@ -5490,10 +5817,47 @@ $("sy-ntpapply").addEventListener("click", function() {
     ]).then(ntpLoad).catch(function() {});
 });
 $("sy-ntprefresh").addEventListener("click", ntpLoad);
+/* Front LEDs: `led` prints
+ *   LEDs on|off / Night <hh:mm> <hh:mm>[, waiting for the time]|Night off /
+ *   Now dark|lit */
+function ledLoad() {
+    return api("/cmd", {
+        method: "POST",
+        body: "led"
+    }).then(function(r) {
+        var txt = r.body || "";
+        if (!r.ok || !/^LEDs (on|off)$/m.test(txt)) return;
+        $("sy-led").checked = /^LEDs on$/m.test(txt);
+        var m = txt.match(/^Night (\d\d:\d\d) (\d\d:\d\d)/m);
+        $("sy-lednight").checked = !!m;
+        if (m) {
+            $("sy-ledfrom").value = m[1];
+            $("sy-ledto").value = m[2];
+        }
+        $("sy-ledstate").textContent = /waiting for the time/.test(txt) ? t("sy_led_notime") :
+            /^Now dark$/m.test(txt) ? t("sy_led_dark") : t("sy_led_lit");
+    }).catch(function() {});
+}
+
+$("sy-ledapply").addEventListener("click", function() {
+    var cmds = ["led " + ($("sy-led").checked ? "on" : "off")];
+    if ($("sy-lednight").checked) {
+        var a = $("sy-ledfrom").value,
+            b = $("sy-ledto").value;
+        if (!/^\d\d:\d\d$/.test(a) || !/^\d\d:\d\d$/.test(b) || a === b) {
+            toast(t("sy_led_err"), "err");
+            return;
+        }
+        cmds.push("led night " + a + " " + b);
+    } else cmds.push("led night off");
+    postCmds(cmds).then(ledLoad).catch(function() {});
+});
+
 tabHooks.system = {
     enter: function() {
         sysLoad();
         ntpLoad();
+        ledLoad();
         clearInterval(ntpTimer);
         ntpTimer = setInterval(ntpTick, 1000)
     },
@@ -5515,7 +5879,7 @@ var CONF_OVERWRITE = [
     /^stp\s+(port\s+\d{1,2}|lag\s+[1-4])\s+(edge|cost|prio|guard|filter|p2p)\b/,
     /^igmp\b/, /^mtu\s+\d{1,2}\b/, /^storm\s+\d{1,2}\s+(bcast|mcast|ucast|umcast)\b/,
 ];
-var CONF_TOGGLE = [/^(syslog)\s+(on|off)$/, /^(ntp)\s+(on|off)$/, /^(rldp)\s+(on|off)$/, /^(rldp\s+\d{1,2})\s+(on|off)$/, /^(stp)\s+(on|off)$/, /^(lldp)\s+(on|off)$/, /^(stp\s+(port\s+\d{1,2}|lag\s+[1-4]))\s+(on|off)$/];
+var CONF_TOGGLE = [/^(led)\s+(on|off)$/, /^(syslog)\s+(on|off)$/, /^(ntp)\s+(on|off)$/, /^(rldp)\s+(on|off)$/, /^(rldp\s+\d{1,2})\s+(on|off)$/, /^(stp)\s+(on|off)$/, /^(lldp)\s+(on|off)$/, /^(stp\s+(port\s+\d{1,2}|lag\s+[1-4]))\s+(on|off)$/];
 
 function mergeConf(base, texts) {
     var conf = base.slice();
@@ -5560,6 +5924,11 @@ function mergeConf(base, texts) {
             if ((m = line.match(/^poe port (\d{1,2}) (on|off)$/))) {
                 drop(new RegExp("^poe port " + m[1] + " (on|off)$"));
                 conf.push(line);
+                return;
+            }
+            if (/^led night /.test(line) && isConfCmd(line)) {
+                drop(/^led night /);
+                if (line !== "led night off") conf.push(line);
                 return;
             }
             if (/^poe global (on|off)$/.test(line)) {

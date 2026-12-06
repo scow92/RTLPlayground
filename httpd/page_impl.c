@@ -301,6 +301,9 @@ void send_poe(void)
 		itoa_html(poe_st_volt);
 		str_code_to_html("," JSONQUOTE("ma") ":");
 		itoa16_html(poe_st_ma);
+		/* 1 while `poe port <n> cycle` has the port off, to come back on */
+		str_code_to_html("," JSONQUOTE("cyc") ":");
+		itoa_html((poe_cycling >> poe_port_num) & 1);
 		char_to_html('}');
 	}
 	char_to_html(']');

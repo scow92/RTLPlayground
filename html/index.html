@@ -149,7 +149,7 @@ label.row span.lb{width:110px;flex:none;color:var(--fg2);font-size:13px}
 .port.up .ps{color:var(--pc);font-weight:600}
 .port.dis{opacity:.45;border-style:dashed}
 .badge{font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;background:var(--panel2);color:var(--fg2)}
-.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}
+.badge.ok{color:var(--ok)}.badge.bad{color:var(--bad)}.badge.warn{color:var(--warn)}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:7px;overflow:hidden}
 .seg button{
   background:var(--panel);border:0;padding:3px 8px;cursor:pointer;font-size:12px;color:var(--fg2);
@@ -277,6 +277,18 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
           <tbody></tbody></table></div>
         <p class="small mut" style="margin-top:8px" data-i18n="pt_sfp_note">SFP speed is set per slot and is not saved in the startup config.</p>
       </div>
+      <div class="card" style="margin-top:16px"><h2 data-i18n="ct_title">Cable test</h2>
+        <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="small mut" data-i18n="c_port">Port</span>
+          <select class="in" id="ct-port"></select>
+          <button class="ctl pri" id="ct-run" data-i18n="ct_run">Run test</button>
+          <span class="small mut" id="ct-state"></span>
+        </div>
+        <div class="scrollx"><table class="t" id="ct-table" style="display:none;margin-top:10px">
+          <thead><tr><th data-i18n="ct_pair">Pair</th><th data-i18n="ct_result">Result</th><th class="num" data-i18n="ct_dist">Distance</th></tr></thead>
+          <tbody></tbody></table></div>
+        <p class="small mut" style="margin-top:8px" data-i18n="ct_note">Checks each wire pair of an RJ45 cable for an open or a short and estimates the distance to it. The link goes down for a few seconds during the test; PoE stays on.</p>
+      </div>
     </section>
 
     <section class="tab" id="tab-poe">
@@ -287,7 +299,7 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
           <button class="ctl" id="poe_reload" data-i18n="poe_reload" data-i18n-t="poe_reload_t">Reload PSE firmware</button>
         </div>
         <div class="scrollx"><table class="t" id="poe_table">
-          <thead><tr><th data-i18n="c_port">Port</th><th data-i18n="poe_admin">Enabled</th><th data-i18n="poe_on">Powered</th><th data-i18n="poe_class">Class</th><th class="num" data-i18n="poe_volt">Voltage</th><th class="num" data-i18n="poe_cur">Current</th><th class="num" data-i18n="poe_power">Power</th></tr></thead>
+          <thead><tr><th data-i18n="c_port">Port</th><th data-i18n="poe_admin">Enabled</th><th data-i18n="poe_on">Powered</th><th data-i18n="poe_class">Class</th><th class="num" data-i18n="poe_volt">Voltage</th><th class="num" data-i18n="poe_cur">Current</th><th class="num" data-i18n="poe_power">Power</th><th></th></tr></thead>
           <tbody></tbody></table></div>
         <p class="small mut" style="margin-top:8px" data-i18n="poe_note">Switching a port off cuts the power of the device behind it. Save to flash keeps the setting across a restart; reloading the PSE firmware switches every port on again.</p>
       </div>
@@ -495,6 +507,22 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
           <label class="row"><span class="lb" data-i18n="sy_sync">Last synchronisation</span><span id="sy-sync">-</span></label>
           <label class="row"><span class="lb" data-i18n="sy_ntpaddr">Server address</span><span class="mono" id="sy-ntpaddr">-</span></label>
           <p class="small mut" style="margin-top:8px" data-i18n="sy_time_note">The switch has no battery backed clock.</p>
+        </div>
+        <div class="card"><h2 data-i18n="sy_leds">Front LEDs</h2>
+          <label class="row" style="justify-content:space-between"><span data-i18n="sy_led_on">LEDs on</span>
+            <span class="switch"><input type="checkbox" id="sy-led"><i></i></span></label>
+          <label class="row" style="justify-content:space-between"><span data-i18n="sy_led_night">Off at night</span>
+            <span class="switch"><input type="checkbox" id="sy-lednight"><i></i></span></label>
+          <div class="row" style="display:flex;gap:8px;align-items:center;margin:-2px 0 10px">
+            <span class="small mut" data-i18n="sy_led_from">From</span>
+            <input class="in" id="sy-ledfrom" type="time" value="23:00">
+            <span class="small mut" data-i18n="sy_led_to">to</span>
+            <input class="in" id="sy-ledto" type="time" value="07:00"></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="ctl pri" id="sy-ledapply" data-i18n="c_apply">Apply</button>
+            <span class="small mut" id="sy-ledstate"></span>
+          </div>
+          <p class="small mut" style="margin-top:8px" data-i18n="sy_led_note">Night hours follow the switch's clock, so they need NTP. A firmware update lights the LEDs. Save to flash to keep the setting after a restart.</p>
         </div>
         <div class="card"><h2 data-i18n="sy_password">Admin password</h2>
           <label class="row"><span class="lb" data-i18n="sy_newpw">New password</span><input class="in" id="sy-pw1" type="password" autocomplete="new-password"></label>

@@ -58,6 +58,27 @@ void poe_get_port(void) __banked;
 /* `poe show`: per-port table from poe_get_port() */
 void poe_show(void) __banked;
 
+/*
+ * `poe port <n> cycle [<s>]` (poe_cycle.c): switch a port off and, <s> seconds
+ * later, on again, from the switch itself. poe_cycling has bit n set while
+ * port n (0-based) waits to come back on. poe_cycle_cancel() drops a pending
+ * cycle (POE_CYCLE_ALL: every port) when a later command sets the port.
+ */
+#if MACHINE_NUM_RJ45 > 8
+#error "poe_cycling holds one bit per RJ45 port"
+#endif
+#define POE_CYCLE_OK	0
+#define POE_CYCLE_OFF	1	/* the port is switched off: nothing to restart */
+#define POE_CYCLE_BAD	2	/* no such port, or a time out of range */
+#define POE_CYCLE_DEFAULT	5
+#define POE_CYCLE_MIN	1
+#define POE_CYCLE_MAX	120
+#define POE_CYCLE_ALL	0xff
+extern __xdata uint8_t poe_cycling;
+uint8_t poe_cycle_start(uint8_t port, uint8_t secs) __banked;
+void poe_cycle_cancel(uint8_t port) __banked;
+void poe_cycle_tick(void) __banked;
+
 #endif /* POE_PRESENT */
 
 #endif

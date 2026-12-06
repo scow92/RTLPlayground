@@ -145,6 +145,7 @@ void print_string(const char *p) { (void)p; }
 void print_string_no_syslog(const char *p) { (void)p; }
 void print_string_newline_no_syslog(const char *p) { (void)p; }
 void set_sys_led_state(uint8_t state) { (void)state; }
+void led_light(void) { }
 void cmd_parser(void) { }
 void execute_config(void) { }
 static unsigned exec_calls;

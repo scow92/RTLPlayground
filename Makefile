@@ -149,7 +149,8 @@ endif
 ifeq ($(POE_CHIP_SRCS),)
 $(error MACHINE_POE_CHIP=$(MACHINE_POE_CHIP) has no driver in poe/)
 endif
-POE_SRCS += $(POE_CHIP_SRCS)
+# poe_cycle.c (`poe port <n> cycle`) only uses the chip-agnostic interface.
+POE_SRCS += $(POE_CHIP_SRCS) poe/poe_cycle.c
 endif
 endif
 
@@ -278,6 +279,7 @@ SRCS += \
 	rtl837x_init.c \
 	rtl837x_nic.c \
 	rtl837x_leds.c \
+	rtl837x_led_ctl.c \
 	rtl837x_leds_dump.c \
 	rtl837x_phy.c \
 	rtl837x_pins.c\

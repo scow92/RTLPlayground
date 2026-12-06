@@ -5,6 +5,7 @@
 #include "rtl837x_regs.h"
 #include "rtl837x_rldp.h"
 #include "cmd_parser.h"
+#include "led_ctl.h"
 #include "rtl837x_flash.h"
 #include "uip.h"
 #include "timer.h"
@@ -588,6 +589,7 @@ static void handle_firmware_fragment(__xdata uint8_t *p)
 	dbg_string("Have content octets\n");
 
 	flash_init(0); // Re-initialize flash for non-DIO operation, otherwise flashing fails
+	led_light();	// show the update on the system LED even with `led off`
 	set_sys_led_state(SYS_LED_FAST);
 
 	crc_value = 0;

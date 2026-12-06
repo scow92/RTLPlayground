@@ -33,6 +33,7 @@
 
 #include "machine.h"
 #include "rtl837x_leds.h"
+#include "led_ctl.h"
 #include "phy.h"
 
 #pragma codeseg BANK2
@@ -1914,6 +1915,59 @@ void print_sw_version(void) __banked {
 }
 
 
+/* "hh:mm" or "h:mm" in word idx, as minutes after midnight in led_minutes. */
+static __xdata uint16_t led_minutes;
+
+static uint8_t parse_hhmm(uint8_t idx)
+{
+	__xdata uint8_t *s = &cmd_buffer[cmd_words_b[idx]];
+	__xdata uint8_t h = 0, n = 0;
+
+	while (*s >= '0' && *s <= '9' && n < 3) {
+		h = h * 10 + (*s++ - '0');
+		n++;
+	}
+	if (!n || n > 2 || h > 23 || *s++ != ':'
+	    || s[0] < '0' || s[0] > '5' || s[1] < '0' || s[1] > '9'
+	    || (s[2] && s[2] != ' '))
+		return 0;
+	led_minutes = (uint16_t)h * 60 + (s[0] - '0') * 10 + (s[1] - '0');
+	return 1;
+}
+
+// Front LEDs: `led [on|off|night <hh:mm> <hh:mm>|night off]`
+static void parse_led(void)
+{
+	__xdata uint16_t from;
+
+	if (cmd_words_len < 2) {
+		led_show();
+		return;
+	}
+	if (cmd_words_len == 2 && (cmd_compare(1, "on") || cmd_compare(1, "off"))) {
+		led_off = cmd_compare(1, "off");
+		led_update();
+		return;
+	}
+	if (cmd_compare(1, "night")) {
+		if (cmd_words_len == 3 && cmd_compare(2, "off")) {
+			led_night_from = LED_NIGHT_NONE;
+			led_update();
+			return;
+		}
+		if (cmd_words_len == 4 && parse_hhmm(2)) {
+			from = led_minutes;
+			if (parse_hhmm(3) && led_minutes != from) {
+				led_night_from = from;
+				led_night_to = led_minutes;
+				led_update();
+				return;
+			}
+		}
+	}
+	cmd_error("led [on|off|night <hh:mm> <hh:mm>|night off]\n");
+}
+
 // POE support
 static void parse_poe(void)
 {
@@ -1923,13 +1977,38 @@ static void parse_poe(void)
 
 	if (cmd_compare(1, "load")) {
 		// Re-run the full PoE bring-up - the same sequence the boot runs.
+		poe_cycle_cancel(POE_CYCLE_ALL);
 		poe_bringup();
 	} else if (cmd_compare(1, "port")) {
-		// Enable/disable PoE on a single port: `poe port <1-n> <on|off>`.
-		if (cmd_words_len >= 4 && atoi_byte(cmd_words_b[2])
-		    && atoi_results_u8 >= 1 && atoi_results_u8 <= MACHINE_NUM_RJ45
-		    && (cmd_compare(3, "on") || cmd_compare(3, "off"))) {
-			poe_port_set(atoi_results_u8 - 1, cmd_compare(3, "on") ? 1 : 0);	// 1-n -> 0-based
+		__xdata uint8_t port, secs = POE_CYCLE_DEFAULT;
+
+		if (cmd_words_len < 4 || !atoi_byte(cmd_words_b[2])
+		    || atoi_results_u8 < 1 || atoi_results_u8 > MACHINE_NUM_RJ45)
+			goto err;
+		port = atoi_results_u8 - 1;	// 1-n -> 0-based
+		if (cmd_compare(3, "on") || cmd_compare(3, "off")) {
+			// Enable/disable PoE on a single port: `poe port <1-n> <on|off>`.
+			poe_cycle_cancel(port);
+			poe_port_set(port, cmd_compare(3, "on") ? 1 : 0);
+		} else if (cmd_compare(3, "cycle")) {
+			// Restart the device: `poe port <1-n> cycle [<seconds off>]`.
+			if (cmd_words_len >= 5) {
+				if (!atoi_byte(cmd_words_b[4]))
+					goto err;
+				secs = atoi_results_u8;
+			}
+			switch (poe_cycle_start(port, secs)) {
+			case POE_CYCLE_OK:
+				print_string("PoE off, back on in ");
+				itoa(secs);
+				print_string(" s\n");
+				break;
+			case POE_CYCLE_OFF:
+				cmd_error("PoE is off on this port\n");
+				break;
+			default:
+				cmd_error("poe port <n> cycle [1-120]\n");
+			}
 		} else {
 			goto err;
 		}
@@ -1939,6 +2018,7 @@ static void parse_poe(void)
 		// Enable/disable ALL ports at once: `poe global <on|off>`.
 		if (!cmd_compare(2, "on") && !cmd_compare(2, "off"))
 			goto err;
+		poe_cycle_cancel(POE_CYCLE_ALL);
 		poe_global_set(cmd_compare(2, "on") ? 1 : 0);
 	} else {
 		goto err;
@@ -1946,7 +2026,7 @@ static void parse_poe(void)
 	return;
 
 err:
-	cmd_error("poe load|show|port <n> <on|off>|global <on|off>\n");
+	cmd_error("poe load|show|port <n> <on|off|cycle [s]>|global <on|off>\n");
 #else
 	print_string("PoE not supported on this machine\n");
 #endif /* POE_PRESENT */
@@ -2148,6 +2228,8 @@ void cmd_parser(void) __banked
 			write_char('\n');
 		} else if (cmd_compare(0, "gpio")) {
 			print_gpio_status();
+		} else if (cmd_compare(0, "led")) {
+			parse_led();
 		} else if (cmd_compare(0, "leds")) {
 			leds_dump();
 		} else if (cmd_compare(0, "regget")) {

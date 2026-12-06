@@ -31,6 +31,7 @@
 #include "uip/uip-split.h"
 #include "machine.h"
 #include "poe/poe.h"
+#include "led_ctl.h"
 #include "phy.h"
 #include "syslog.h"
 #include "dns.h"
@@ -1284,6 +1285,10 @@ static void handle_tick(void)
 	lldp_tick();
 	health_phase(HEALTH_PH_LLDP);
 	cabletest_tick();
+	led_tick();
+#ifdef POE_PRESENT
+	poe_cycle_tick();
+#endif
 }
 
 
