@@ -71,9 +71,11 @@ JSON polling of the visible section).
 
 ## Notes
 
-- The files stay well below the `uint16_t` size limit of the file table
-  (largest gzip output: about 29 KB for `app.js`, three languages
-  included).
+- Each file must stay below the `uint16_t` size limit of the file table:
+  `fileadder` stops the build when a file's gzip output exceeds 65,535
+  bytes. With six languages `app.js` reached it, so the text of every
+  language now lives in `lang.js`, loaded before `app.js` (gzip output on
+  2026-12-06: about 28 KB for `app.js`, 39 KB for `lang.js`).
 - `fileadder` terminates the embedded files with a NUL directly after the
   content (previously at `data_read + 1`), so the `strlen()`-based size
   computation no longer depends on uninitialised buffer content.
