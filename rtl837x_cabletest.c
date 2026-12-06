@@ -7,6 +7,7 @@
 #include "phy.h"
 #include "machine.h"
 #include "timer.h"
+#include "ntp.h"
 
 #pragma codeseg BANK3
 #pragma constseg BANK3
@@ -52,6 +53,7 @@ static __xdata struct timer ct_timer;
 __xdata uint8_t ct_polls;
 __xdata uint8_t ct_valid;
 __xdata uint8_t ct_have = 0;
+__xdata uint32_t ct_when;	/* ntp_time_now() when the result came, 0 = time unknown */
 __xdata uint8_t ct_pair;
 __xdata uint8_t ct_flags;
 __xdata uint16_t ct_bmcr;
@@ -110,6 +112,11 @@ static void cabletest_print(void)
 		return;
 	}
 	write_char('\n');
+	if (ct_when) {
+		print_string("Tested ");
+		ntp_print_stamp(ct_when);
+		write_char('\n');
+	}
 	for (ct_pair = 0; ct_pair < 4; ct_pair++) {
 		print_string("Pair ");
 		write_char('A' + ct_pair);
@@ -210,6 +217,7 @@ void cabletest_tick(void) __banked
 
 	phy_write(ct_port, PHY_MMD31, RTCT_CTRL, 0);
 	phy_write(ct_port, PHY_MMD31, PHY_MMD31_FEDCR, ct_bmcr | BMCR_ANRESTART);
+	ct_when = ntp_time_now();
 	ct_have = 1;
 	ct_state = CT_IDLE;
 	cabletest_print();

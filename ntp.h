@@ -39,6 +39,10 @@ void ntp_show_time(void) __banked __reentrant;
  * before the first synchronisation. */
 #define NTP_NO_TIME 0xffff
 uint16_t ntp_local_minutes(void) __banked __reentrant;
+/* Seconds since 1970 (UTC), or 0 before the first synchronisation. */
+uint32_t ntp_time_now(void) __banked __reentrant;
+/* "yyyy-mm-dd hh:mm:ss", time t from ntp_time_now() as local time. */
+void ntp_print_stamp(uint32_t t) __banked __reentrant;
 void ntp_callback(uint16_t lport) __banked __reentrant;
 void ntp_parse(void) __banked __reentrant;
 

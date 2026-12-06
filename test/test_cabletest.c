@@ -14,6 +14,7 @@
 #include "phy.h"
 #include "machine.h"
 #include "timer.h"
+#include "ntp.h"
 #include <test/support.h>
 
 volatile uint32_t ticks;
@@ -28,6 +29,10 @@ static int polls_left, started, mock_port = -1;
 static uint16_t pair_flags[4], pair_len[4];
 
 void print_phys_port(uint8_t port) { write_char(machine.log_to_phys_port[port] + '0'); }
+static uint32_t clock_now;		/* what ntp_time_now() returns; 0 = not synchronised */
+uint32_t ntp_time_now(void) { return clock_now; }
+void ntp_print_stamp(uint32_t t) { char b[32]; snprintf(b, sizeof b, "<stamp %u>", (unsigned)t); print_string(b); }
+
 void itoa_short(uint16_t v) { char b[8]; snprintf(b, sizeof b, "%u", v); print_string(b); }
 
 void phy_read(uint8_t phy_id, uint8_t dev_id, uint16_t reg)
@@ -81,6 +86,7 @@ static void reset(void)
 	pair_flags[2] = 0x50; pair_len[2] = raw_len(155);	/* done, short at 15.5 m */
 	pair_flags[3] = 0x50; pair_len[3] = raw_len(152);
 	phy_settings.port = 3;				/* front port 4 */
+	clock_now = 0;
 	ticks += 100 * SYS_TICK_HZ;
 	out_reset();
 }
@@ -108,7 +114,21 @@ static void t_plain(void)
 	      "result printed");
 	out_reset();
 	cabletest_show();
-	CHECK(strstr(out_buf, "Cable test port 4\nPair A: ok\n") != NULL, "show repeats it");
+	CHECK(strstr(out_buf, "Cable test port 4\nPair A: ok\n") != NULL, "show repeats it, no time without NTP");
+}
+
+static void t_time(void)
+{
+	printf("[test] with the time known, the result says when it was taken\n");
+	reset();
+	clock_now = 1765000000;
+	cabletest_run();
+	run_ticks(3 * SYS_TICK_HZ);
+	clock_now += 600;
+	out_reset();
+	cabletest_show();
+	CHECK(strstr(out_buf, "Cable test port 4\nTested <stamp 1765000000>\nPair A: ok\n") != NULL,
+	      "the time of the result, not of the show");
 	CHECK(fedcr == (0x1140 | 0x0200), "the PHY's own setting is back, autonegotiation restarted");
 }
 
@@ -130,6 +150,7 @@ int main(void)
 {
 	printf("== rtl837x_cabletest.c tests ==\n");
 	t_plain();
+	t_time();
 	t_busy();
 	printf("\n%d checks, %d failed\n", tests_run, tests_failed);
 	return tests_failed ? 1 : 0;

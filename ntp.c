@@ -233,17 +233,15 @@ void ntp_stop(void) __banked
 }
 
 
-/* Split the local time into ntp_year .. ntp_sec. Returns the UTC offset in
- * minutes, DST included, with ntp_dst_now set; the time must be synchronised. */
+/* Split UTC time t, as local time, into ntp_year .. ntp_sec. Returns the UTC
+ * offset in minutes, DST included, with ntp_dst_now set. */
 static __xdata uint8_t ntp_dst_now;
 
-static int16_t ntp_local(void) __reentrant
+static int16_t ntp_local(uint32_t t) __reentrant
 {
 	int16_t off = ntp_state.offset;
-	uint32_t t;
 
 	ntp_dst_now = 0;
-	t = ntp_state.utc + (ntp_uptime() - ntp_state.at);
 	if (ntp_state.dst == NTP_DST_EU) {
 		ntp_split(t);
 		ntp_dst_now = ntp_in_dst(3, 0, 1, 10, 0, 1);
@@ -258,12 +256,46 @@ static int16_t ntp_local(void) __reentrant
 }
 
 
+uint32_t ntp_time_now(void) __banked __reentrant
+{
+	if (!ntp_state.synced)
+		return 0;
+	return ntp_state.utc + (ntp_uptime() - ntp_state.at);
+}
+
+
 uint16_t ntp_local_minutes(void) __banked __reentrant
 {
 	if (!ntp_state.synced)
 		return NTP_NO_TIME;
-	ntp_local();
+	ntp_local(ntp_time_now());
 	return (uint16_t)ntp_hour * 60 + ntp_min;
+}
+
+
+/* "yyyy-mm-dd hh:mm:ss" for UTC time t, as local time; returns the offset. */
+static int16_t ntp_print_local(uint32_t t) __reentrant
+{
+	int16_t off = ntp_local(t);
+
+	itoa_short(ntp_year);
+	write_char('-');
+	ntp_print2(ntp_mon);
+	write_char('-');
+	ntp_print2(ntp_mday);
+	write_char(' ');
+	ntp_print2(ntp_hour);
+	write_char(':');
+	ntp_print2(ntp_min);
+	write_char(':');
+	ntp_print2(ntp_sec);
+	return off;
+}
+
+
+void ntp_print_stamp(uint32_t t) __banked __reentrant
+{
+	ntp_print_local(t);
 }
 
 
@@ -276,20 +308,9 @@ void ntp_show_time(void) __banked __reentrant
 		print_string("Time not synchronised\n");
 		return;
 	}
-	off = ntp_local();
-	dst = ntp_dst_now;
 	print_string("Time ");
-	itoa_short(ntp_year);
-	write_char('-');
-	ntp_print2(ntp_mon);
-	write_char('-');
-	ntp_print2(ntp_mday);
-	write_char(' ');
-	ntp_print2(ntp_hour);
-	write_char(':');
-	ntp_print2(ntp_min);
-	write_char(':');
-	ntp_print2(ntp_sec);
+	off = ntp_print_local(ntp_time_now());
+	dst = ntp_dst_now;
 	print_string(" UTC");
 	ntp_print_offset(off);
 	print_string(dst ? " DST, synchronised " : ", synchronised ");
