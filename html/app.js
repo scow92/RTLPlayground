@@ -65,6 +65,13 @@ var LANG = {
         ct_unknown: "Unknown",
         ct_joined: "Joined at the device (PoE)",
         ct_joined_note: "Pairs C and D are joined at the device: a 10/100 PoE device takes power over them, so this is normal and the distance is the cable length.",
+        ct_running_off: "PoE off, testing…",
+        ct_done_off: "Result for port {p}, with PoE off",
+        ct_last: "Last result for port {p}",
+        ct_last_off: "Last result for port {p}, with PoE off",
+        ct_nopoe: "No PoE power on this port",
+        ct_poeoff_t: "Test port {p} again with PoE off?",
+        ct_poeoff_q: "Pair {pairs} shows a fault, but a powered device can disturb the test. Testing again with PoE off shows whether it is real. The device on port {p} loses power for 20 s and restarts.",
         poe_all_off_q: "Every device powered by this switch loses its power.",
         poe_admin: "Enabled",
         poe_on: "Powered",
@@ -530,6 +537,13 @@ var LANG = {
         ct_unknown: "不明",
         ct_joined: "機器側で結線 (PoE)",
         ct_joined_note: "ペア C と D は機器側で結線されています。10/100 の PoE 機器はこのペアから給電を受けるため正常で、距離はケーブル長です。",
+        ct_running_off: "PoE オフでテスト中…",
+        ct_done_off: "ポート {p} の結果 (PoE オフ)",
+        ct_last: "ポート {p} の前回の結果",
+        ct_last_off: "ポート {p} の前回の結果 (PoE オフ)",
+        ct_nopoe: "このポートには PoE 給電がありません",
+        ct_poeoff_t: "PoE をオフにしてポート {p} を再テストしますか?",
+        ct_poeoff_q: "ペア {pairs} に異常が出ていますが、給電中の機器がテストを乱すことがあります。PoE オフで再テストすると本当の異常か分かります。ポート {p} の機器は 20 秒間電源が切れ、再起動します。",
         poe_all_off_q: "このスイッチから給電されているすべての機器の電源が切れます。",
         poe_admin: "有効",
         poe_on: "給電中",
@@ -896,6 +910,13 @@ var LANG = {
         ct_unknown: "未知",
         ct_joined: "在设备端相连 (PoE)",
         ct_joined_note: "线对 C 和 D 在设备端相连：10/100 PoE 设备通过它们取电，这是正常的，距离即线缆长度。",
+        ct_running_off: "PoE 已关闭，正在测试…",
+        ct_done_off: "端口 {p} 的结果（PoE 关闭）",
+        ct_last: "端口 {p} 的上次结果",
+        ct_last_off: "端口 {p} 的上次结果（PoE 关闭）",
+        ct_nopoe: "此端口没有 PoE 供电",
+        ct_poeoff_t: "关闭 PoE 后重新测试端口 {p}？",
+        ct_poeoff_q: "线对 {pairs} 显示故障，但正在供电的设备可能干扰测试。关闭 PoE 再测一次可确认故障是否真实。端口 {p} 上的设备将断电 20 秒并重启。",
         poe_all_off_q: "此交换机供电的所有设备都将断电。",
         poe_admin: "启用",
         poe_on: "供电中",
@@ -1336,6 +1357,13 @@ var LANG = {
         ct_unknown: "Desconocido",
         ct_joined: "Unidos en el equipo (PoE)",
         ct_joined_note: "Los pares C y D están unidos en el equipo: un equipo PoE 10/100 recibe la alimentación por ellos, así que es normal y la distancia es la longitud del cable.",
+        ct_running_off: "PoE apagado, probando…",
+        ct_done_off: "Resultado del puerto {p}, con PoE apagado",
+        ct_last: "Último resultado del puerto {p}",
+        ct_last_off: "Último resultado del puerto {p}, con PoE apagado",
+        ct_nopoe: "Sin alimentación PoE en este puerto",
+        ct_poeoff_t: "¿Probar de nuevo el puerto {p} con PoE apagado?",
+        ct_poeoff_q: "El par {pairs} muestra un fallo, pero un equipo alimentado puede alterar la prueba. Probar con PoE apagado muestra si es real. El equipo del puerto {p} se queda sin alimentación 20 s y se reinicia.",
         poe_all_off_q: "Todos los dispositivos alimentados por este switch pierden la alimentación.",
         poe_admin: "Activado",
         poe_on: "Alimentado",
@@ -1782,6 +1810,13 @@ var LANG = {
         ct_unknown: "Inconnu",
         ct_joined: "Reliées à l'appareil (PoE)",
         ct_joined_note: "Les paires C et D sont reliées dans l'appareil : un appareil PoE 10/100 est alimenté par elles. C'est normal et la distance est la longueur du câble.",
+        ct_running_off: "PoE coupé, test en cours…",
+        ct_done_off: "Résultat du port {p}, PoE coupé",
+        ct_last: "Dernier résultat du port {p}",
+        ct_last_off: "Dernier résultat du port {p}, PoE coupé",
+        ct_nopoe: "Pas d'alimentation PoE sur ce port",
+        ct_poeoff_t: "Retester le port {p} avec le PoE coupé ?",
+        ct_poeoff_q: "La paire {pairs} présente un défaut, mais un appareil alimenté peut perturber le test. Un test avec le PoE coupé montre s'il est réel. L'appareil du port {p} perd l'alimentation pendant 20 s et redémarre.",
         poe_all_off_q: "Tous les appareils alimentés par ce switch perdent leur alimentation.",
         poe_admin: "Activé",
         poe_on: "Alimenté",
@@ -2225,6 +2260,13 @@ var LANG = {
         ct_unknown: "Unbekannt",
         ct_joined: "Am Gerät verbunden (PoE)",
         ct_joined_note: "Die Paare C und D sind am Gerät verbunden: Ein 10/100-PoE-Gerät bezieht darüber Strom. Das ist normal, die Entfernung ist die Kabellänge.",
+        ct_running_off: "PoE aus, Test läuft…",
+        ct_done_off: "Ergebnis für Port {p}, mit PoE aus",
+        ct_last: "Letztes Ergebnis für Port {p}",
+        ct_last_off: "Letztes Ergebnis für Port {p}, mit PoE aus",
+        ct_nopoe: "Kein PoE auf diesem Port",
+        ct_poeoff_t: "Port {p} mit PoE aus erneut testen?",
+        ct_poeoff_q: "Paar {pairs} zeigt einen Fehler, aber ein versorgtes Gerät kann den Test stören. Ein Test mit PoE aus zeigt, ob er echt ist. Das Gerät an Port {p} ist 20 s ohne Strom und startet neu.",
         poe_all_off_q: "Alle von diesem Switch versorgten Geräte verlieren ihre Stromversorgung.",
         poe_admin: "Aktiviert",
         poe_on: "Versorgt",
@@ -3650,35 +3692,109 @@ function ctPoll(port, until) {
     });
 }
 
+/* Pairs the result shows as faults, leaving out C and D joined at a PoE device. */
+function ctFaults(txt, pd) {
+    var res = {};
+    txt.split("\n").forEach(function(l) {
+        var m = l.match(/^Pair ([A-D]): (.+)$/);
+        if (!m) return;
+        var d = m[2].match(/at ([\d.]+) m$/);
+        res[m[1]] = {
+            key: /^ok$/.test(m[2]) ? "ct_ok" : /^short at /.test(m[2]) ? "ct_short" : "fault",
+            m: d ? parseFloat(d[1]) : NaN
+        };
+    });
+    var joined = ctJoined(res, pd);
+    return Object.keys(res).filter(function(p) {
+        return res[p].key !== "ct_ok" && !(joined && (p === "C" || p === "D"));
+    });
+}
+
+function ctResult(port, txt, pd, last) {
+    var off = /^Cable test port \d+, PoE off$/m.test(txt);
+    if (!ctShow(txt, pd || off)) return false;
+    $("ct-state").textContent = t((last ? "ct_last" : "ct_done") + (off ? "_off" : ""), {
+        p: port
+    });
+    return true;
+}
+
+function ctRun(port, poeOff) {
+    var btn = $("ct-run"),
+        st = $("ct-state");
+    btn.disabled = true;
+    st.textContent = t(poeOff ? "ct_running_off" : "ct_running");
+    $("ct-table").style.display = "none";
+    $("ct-joined").style.display = "none";
+    return postCmd("port " + port + " cabletest" + (poeOff ? " poeoff" : ""), true).then(function(r) {
+        var txt = r.body || "";
+        if (/Port is off/.test(txt)) throw new Error(t("ct_off"));
+        if (/No cable test on this PHY/.test(txt)) throw new Error(t("ct_nophy"));
+        if (/PoE is off on this port|No PoE on this port/.test(txt)) throw new Error(t("ct_nopoe"));
+        // With PoE off the device loses power for 20 s, the test starts after 3.
+        return ctPoll(port, Date.now() + (poeOff ? 40000 : 20000));
+    }).then(function(txt) {
+        if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
+        return (poeOff ? Promise.resolve(true) : ctPowered(port)).then(function(pd) {
+            if (!ctResult(port, txt, pd)) {
+                st.textContent = t("ct_none");
+                return;
+            }
+            var bad = ctFaults(txt, pd);
+            // A powered device can disturb the test; offer to repeat it without power.
+            if (!poeOff && pd && bad.length) {
+                btn.disabled = false;
+                confirmModal(t("ct_poeoff_t", {
+                    p: port
+                }), t("ct_poeoff_q", {
+                    pairs: bad.join(", "),
+                    p: port
+                }), function() {
+                    ctRun(port, true);
+                });
+            }
+        });
+    }).catch(function(e) {
+        st.textContent = e.message || String(e);
+    }).then(function() {
+        btn.disabled = false;
+    });
+}
+
+/* The switch keeps the last result: show it for the selected port, e.g. after
+ * a PoE-off test cut the connection this page came through. */
+function ctLast() {
+    var port = $("ct-port").value;
+    if (!port || $("ct-run").disabled) return;
+    $("ct-table").style.display = "none";
+    $("ct-joined").style.display = "none";
+    $("ct-state").textContent = "";
+    api("/cmd", {
+        method: "POST",
+        body: "port " + port + " cabletest show"
+    }).then(function(r) {
+        var txt = r.body || "";
+        if (!r.ok || $("ct-port").value !== port) return;
+        if (/Cable test running/.test(txt)) {
+            $("ct-state").textContent = t("ct_running");
+            return;
+        }
+        if (!/^Cable test port /m.test(txt) || /timed out/.test(txt)) return;
+        return ctPowered(port).then(function(pd) {
+            ctResult(port, txt, pd, true);
+        });
+    }).catch(function() {});
+}
+
+$("ct-port").addEventListener("change", ctLast);
+
 $("ct-run").addEventListener("click", function() {
     var port = $("ct-port").value;
     if (!port) return;
     confirmModal(t("ct_q_t", {
         p: port
     }), t("ct_q"), function() {
-        var btn = $("ct-run"),
-            st = $("ct-state");
-        btn.disabled = true;
-        st.textContent = t("ct_running");
-        $("ct-table").style.display = "none";
-        $("ct-joined").style.display = "none";
-        postCmd("port " + port + " cabletest", true).then(function(r) {
-            var txt = r.body || "";
-            if (/Port is off/.test(txt)) throw new Error(t("ct_off"));
-            if (/No cable test on this PHY/.test(txt)) throw new Error(t("ct_nophy"));
-            return ctPoll(port, Date.now() + 20000);
-        }).then(function(txt) {
-            if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
-            return ctPowered(port).then(function(powered) {
-                st.textContent = ctShow(txt, powered) ? t("ct_done", {
-                    p: port
-                }) : t("ct_none");
-            });
-        }).catch(function(e) {
-            st.textContent = e.message || String(e);
-        }).then(function() {
-            btn.disabled = false;
-        });
+        ctRun(port, false);
     });
 });
 
@@ -3687,6 +3803,7 @@ tabHooks.ports = {
         needPorts(function() {
             buildPorts();
             ctPorts();
+            ctLast();
             portsLldp()
         })
     },

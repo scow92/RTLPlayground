@@ -585,18 +585,28 @@ class Handler(SimpleHTTPRequestHandler):
         # only the cable test; port settings are not simulated
         if len(pieces) >= 3 and pieces[2] == "cabletest":
             port = int(pieces[1])
-            if len(pieces) == 3:
-                state["cabletest"] = (port, time.time() + 3)
-                return f"Logical Port: {port}\nCable test started".encode()
+            if len(pieces) == 3 or pieces[3] == "poeoff":
+                poe_off = len(pieces) == 4
+                powered = any(p["port"] == port and p["on"] for p in self._api_poe())
+                if poe_off:
+                    if not powered:
+                        return f"Logical Port: {port}\nPoE is off on this port".encode()
+                    self._parse_poe(["poe", "port", str(port), "cycle", "20"])
+                state["cabletest"] = (port, time.time() + (6 if poe_off else 3), powered, poe_off)
+                return (f"Logical Port: {port}\nCable test started" + (", PoE off for 20 s" if poe_off else "")).encode()
             if not state["cabletest"] or state["cabletest"][0] != port:
                 return f"Logical Port: {port}\nNo cable test result".encode()
-            if time.time() < state["cabletest"][1]:
+            _, until, powered, poe_off = state["cabletest"]
+            if time.time() < until:
                 return f"Logical Port: {port}\nCable test running".encode()
-            if any(p["port"] == port and p["on"] for p in self._api_poe()):
-                # a 10/100 PoE camera: its spare pairs are joined at its power input
-                return (f"Logical Port: {port}\nCable test port {port}\nPair A: ok\nPair B: ok\n"
-                        "Pair C: short at 15.5 m\nPair D: short at 15.2 m").encode()
-            return (f"Logical Port: {port}\nCable test port {port}\nPair A: ok\nPair B: ok\n"
+            head = f"Logical Port: {port}\nCable test port {port}" + (", PoE off" if poe_off else "")
+            if powered:
+                # a 10/100 PoE camera: its spare pairs are joined at its power
+                # input, and while powered it disturbs the reading on pair B
+                b = "ok" if poe_off else "short at 40.7 m"
+                return (f"{head}\nPair A: ok\nPair B: {b}\n"
+                        "Pair C: short at 40.3 m\nPair D: short at 40.4 m").encode()
+            return (f"{head}\nPair A: ok\nPair B: ok\n"
                     "Pair C: open at 12.5 m\nPair D: short to another pair at 3.0 m").encode()
 
     def _api_poe(self):

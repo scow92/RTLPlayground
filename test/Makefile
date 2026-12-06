@@ -36,6 +36,7 @@ TESTS = $(BUILDDIR)/test_cmd_editor \
         $(BUILDDIR)/test_timer \
         $(BUILDDIR)/test_poe_cycle \
         $(BUILDDIR)/test_led_ctl \
+        $(BUILDDIR)/test_cabletest \
         $(BUILDDIR)/test_cpu_vlan_full \
         $(BUILDDIR)/test_cpu_vlan_restricted \
         $(BUILDDIR)/test_cpu_vlan_8372 \
@@ -71,6 +72,11 @@ $(BUILDDIR)/test_tick_gate: test_tick_gate.c support.c $(SRCROOT)/cmd_editor.c $
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(BUILDDIR)/test_health_idle: test_health_idle.c support.c $(SRCROOT)/cmd_editor.c $(SRCROOT)/health_idle.h | $(BUILDDIR)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
+
+# rtl837x_cabletest.c and timer.c are compiled UNMODIFIED against a mock PHY.
+$(BUILDDIR)/test_cabletest: CFLAGS += -DMACHINE_POE_CHIP=RTL8238C -I$(SRCROOT)/poe
+$(BUILDDIR)/test_cabletest: test_cabletest.c support.c $(SRCROOT)/cmd_editor.c $(SRCROOT)/timer.c $(SRCROOT)/rtl837x_cabletest.c | $(BUILDDIR)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 # rtl837x_led_ctl.c and timer.c are compiled UNMODIFIED against the register mock.

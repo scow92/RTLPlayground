@@ -920,7 +920,7 @@ void parse_port(void)
 					 "\nport <port> [show|on|off]" \
 					 "\nport <port> [10m|100m|1g|2g5|duplex] [half|full]" \
 					 "\nport <port> lldp [block|permit]" \
-					 "\nport <port> cabletest [show]" \
+					 "\nport <port> cabletest [show|poeoff]" \
 					 "\nport <port> name [custom port name]\n");
 		return;
 	}
@@ -969,7 +969,7 @@ void parse_port(void)
 		if (cmd_words_len > 3 && cmd_compare(3, "show"))
 			cabletest_show();
 		else
-			cabletest_run();
+			cabletest_run(cmd_words_len > 3 && cmd_compare(3, "poeoff"));
 	} else if (cmd_compare(2, "10m")) {
 		print_string(" 10M\n");
 		phy_settings.speed = PHY_SPEED_10M;
