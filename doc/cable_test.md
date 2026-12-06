@@ -112,12 +112,22 @@ only when the link came up slower (its own speed is in the Link column), the
 cable length from signal loss when there is one, and receive errors in the last
 10 s and since the switch started. With every pair good, the port's Distance is
 the longest pair's, marked ≈. A pair's result is shortened to fit its column
-(Cross short, Mismatch), in full on hover. Under them, from the left edge, one line per finding says
-what it means: each fault (pairs with the same result share a line), the PoE
-pattern described below, a link slower than both ends support, and receive
-errors in the last 10 s. They wrap to the width of the screen and stay in view
-while a narrow screen scrolls the table sideways. Red marks a fault, amber a
-warning.
+(Cross short, Mismatch), in full on hover.
+
+A result pill that is not OK and has something to explain is marked ⓘ;
+clicking it opens a popup with one line per finding for the port: each fault
+(pairs with the same result share a line), the PoE pattern described below, a
+cable with nothing at its far end, a link slower than both ends support,
+receive errors in the last 10 s, and a length from signal loss more than 15%
+off the far end the cable test found. Red marks a fault, amber a warning.
+
+The cable test finds a cable's far end in two cases: every pair open at the
+same place on a port with no link (shown as Disconnected, grey, not a fault:
+the cable is whole up to there; its Distance is the pairs' average), and the
+C and D pattern of a 10/100 PoE device. When the length from signal loss is
+more than 15% off that far end, the popup offers Match the cable test, which
+sets the port's cable to the loss that makes them agree (`port <n> cable
+<percent>`, shown as Custom; Save to flash keeps it).
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
@@ -135,7 +145,8 @@ Test runs the cable test on one port and Test all ports on every enabled port
 in turn; both ask first, because each link goes down during its test. Results
 stay in the table while the page is open; on opening the page, the switch's
 last result fills its row, with its time when the switch had one. The cable
-verdict is OK, Fault (red) or Check (amber). Check is used only for C and D
+verdict is OK, Fault (red), Check (amber), Disconnected or No cable (both
+grey). Check is used only for C and D
 shorts at the same distance on a port that powered a device over a 10 or 100
 Mbit link just before the test: the pattern of a 10/100 PoE device, which is
 still a fault when the cable is longer than that distance or the device does

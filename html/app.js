@@ -934,11 +934,14 @@ function cableDialog(i) {
 function cableSend(i, arg, type, loss) {
     var p = S.ports[i];
     closeModal();
-    postCmd("port " + p.port + " cable " + arg).then(function() {
+    return postCmd("port " + p.port + " cable " + arg).then(function() {
         p.cableType = type;
         p.cable = loss;
         cableLabel($("pcab" + i), p);
-    }).catch(function() {});
+        return true;
+    }).catch(function() {
+        return false;
+    });
 }
 
 function speedLabel(s) {
@@ -1160,21 +1163,46 @@ function ctPoeLike(r) {
  * mismatches up to 2.9 m on the other pairs. */
 var CT_NEAR_M = 3.5;
 
+/* No link: as it was at the test, else as it is now */
+function ctNoLink(r, p) {
+    return (r.link !== undefined ? r.link : p && p.link) === "DOWN";
+}
+
 /* No link, and every pair a fault within CT_NEAR_M: what an empty port
- * reads. The link as it was at the test, else as it is now. */
+ * reads. */
 function ctEmpty(r, p) {
-    var link = r.link !== undefined ? r.link : p && p.link;
-    if (link !== "DOWN") return false;
-    return ["A", "B", "C", "D"].every(function(x) {
+    return ctNoLink(r, p) && ["A", "B", "C", "D"].every(function(x) {
         var y = r.pairs[x];
         return y && y.key !== "ct_ok" && !(y.m > CT_NEAR_M);
     });
 }
 
+/* No link, and every pair open at the same place: a whole cable with nothing
+ * connected at its far end, not a fault. */
+function ctDisc(r, p) {
+    var m = ["A", "B", "C", "D"].map(function(x) {
+        var y = r.pairs[x];
+        return y && y.key === "ct_open" ? y.m : NaN;
+    });
+    if (!ctNoLink(r, p) || m.some(isNaN)) return false;
+    return ctSamePlace(Math.min.apply(null, m), Math.max.apply(null, m));
+}
+
+/* Where the cable test found the cable's far end, when it can be told: the
+ * opens of a disconnected cable, or C and D joined at a 10/100 PoE device's
+ * power input. NaN otherwise. */
+function ctFarEnd(r) {
+    var ps = r.disc ? ["A", "B", "C", "D"] : r.pairs && ctPoeLike(r) ? ["C", "D"] : [];
+    if (!ps.length) return NaN;
+    return ps.reduce(function(a, x) {
+        return a + r.pairs[x].m;
+    }, 0) / ps.length;
+}
+
 /* Badge class of one pair's result */
 function ctPairCls(r, pair) {
     var k = r.pairs[pair].key;
-    if (r.empty) return "badge";
+    if (r.empty || r.disc) return "badge";
     if (k === "ct_ok") return "badge ok";
     if (k === "ct_unknown") return "badge";
     return (pair === "C" || pair === "D") && ctPoeLike(r) ? "badge warn" : "badge bad";
@@ -1183,6 +1211,7 @@ function ctPairCls(r, pair) {
 /* One verdict for the cable: [badge class, text] */
 function ctVerdict(r) {
     if (r.empty) return ["badge", t("ct_v_empty")];
+    if (r.disc) return ["badge", t("ct_v_disc")];
     var cls = ["A", "B", "C", "D"].filter(function(p) {
         return r.pairs[p];
     }).map(function(p) {
@@ -1274,7 +1303,7 @@ var CT_SUB = ["A", "B", "C", "D"];
 
 /* The detail lines under a port: one per pair under Cable test and
  * Distance, the link check's figures under Link check. */
-function ctDetail(p) {
+function ctDetail(p, any) {
     var r = CT[p.port] || {},
         l = LC[p.port],
         lk = l && l.kv;
@@ -1304,7 +1333,7 @@ function ctDetail(p) {
             }));
             var b = ctBadge(ctPairCls(r, pair), t(CT_SHORT[x.key] || x.key));
             b.title = t(x.key);
-            c.appendChild(b);
+            c.appendChild(ctTap(b, p, any));
         }
         var dc = tr.cells[CT_COL.dist],
             ok = !!(x && x.key === "ct_ok");
@@ -1312,22 +1341,64 @@ function ctDetail(p) {
         dc.classList.toggle("mut", ok && !isNaN(x.m));
         dc.title = ok && !isNaN(x.m) ? t("ct_ok_tip") : "";
     });
-    var cell = $("ct-note" + p.port).cells[1],
-        msgs = ctMessages(r, l),
-        box = h("div", {
-            class: "ct-box"
-        });
-    cell.textContent = "";
-    cell.appendChild(box);
-    msgs.forEach(function(m) {
-        box.appendChild(h("div", {
+}
+
+/* The findings of a port in a popup, opened from its result pills; with a
+ * button that sets the cable to match the cable test, when that helps. */
+function ctPopup(p) {
+    var r = CT[p.port] || {},
+        l = LC[p.port],
+        c = ctCalib(r, l),
+        body = h("div");
+    ctMessages(r, l).forEach(function(m) {
+        body.appendChild(h("p", {
             class: "ct-msg"
         }, [h("span", {
             class: "badge-text " + m[0],
             text: "● "
         }), document.createTextNode(m[1])]));
     });
-    return msgs.length > 0;
+    var btns = [h("button", {
+        class: "ctl" + (c ? "" : " pri"),
+        text: t("c_close"),
+        onclick: closeModal
+    })];
+    if (c) btns.push(h("button", {
+        class: "ctl pri",
+        text: t("ct_calib"),
+        onclick: function() {
+            var i = S.ports.indexOf(p),
+                k = l.kv;
+            cableSend(i, String(c.pct), 0, c.pct).then(function(ok) {
+                if (!ok) return;
+                k.len = Math.round(k.raw * 100 / c.pct);
+                ctRows();
+            });
+        }
+    }));
+    modal(t("ct_f_title", {
+        p: p.port
+    }), body, btns);
+}
+
+/* A result pill that opens the port's findings, when it has any and is not
+ * itself OK */
+function ctTap(el, p, any) {
+    if (!any || el.classList.contains("ok")) return el;
+    el.classList.add("tap");
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.onclick = function(e) {
+        e.stopPropagation();
+        ctPopup(p);
+    };
+    el.onkeydown = function(e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        ctPopup(p);
+    };
+    return el;
 }
 
 /* Pairs with the same result, for one message: [{key, pairs: "C, D", d: "8.0–8.1 m"}] */
@@ -1358,6 +1429,21 @@ function ctGroups(r, skip) {
     });
 }
 
+/* The length from signal loss when it is more than 15% off the far end the
+ * cable test found: {far, pct}, pct the loss that would make them agree, in
+ * % of 24 AWG solid copper; null when they agree or cannot be compared. */
+function ctCalib(r, l) {
+    var k = l && l.kv,
+        far = ctFarEnd(r);
+    if (!k || !k.raw || !k.len || isNaN(far) || far < CT_NEAR_M) return null;
+    if (Math.abs(k.len - far) <= 0.15 * far) return null;
+    var pct = Math.round(k.raw * 100 / far);
+    return pct >= 50 && pct <= 250 ? {
+        far: far,
+        pct: pct
+    } : null;
+}
+
 /* What the results mean, one [class, text] per finding: cable faults, the
  * PoE pattern, then the link check. */
 function ctMessages(r, l) {
@@ -1365,6 +1451,9 @@ function ctMessages(r, l) {
         poe = r.pairs ? ctPoeLike(r) : false;
     if (r.empty) out.push(["", t("ct_m_empty", {
         d: CT_NEAR_M.toFixed(1) + " m"
+    })]);
+    else if (r.disc) out.push(["", t("ct_m_disc", {
+        d: ctDist(ctFarEnd(r))
     })]);
     else if (r.pairs) {
         ctGroups(r, function(p) {
@@ -1386,6 +1475,12 @@ function ctMessages(r, l) {
         n: k.rise,
         s: LC_SAMPLE_MS / 1000
     })]);
+    var c = ctCalib(r, l);
+    if (c) out.push(["warn", t("lc_m_len_off", {
+        l: k.len + " m",
+        d: ctDist(c.far),
+        f: c.pct
+    })]);
     return out;
 }
 
@@ -1398,38 +1493,37 @@ function ctRow(p) {
         open = has && CT_OPEN[p.port],
         C = CT_COL;
     r.empty = !!r.pairs && ctEmpty(r, p);
+    r.disc = !!r.pairs && !r.empty && ctDisc(r, p);
+    var any = !r.busy && ctMessages(r, l).length > 0;
     tr.style.cursor = has ? "pointer" : "";
     tr.cells[C.open].textContent = has ? (open ? "▾" : "▸") : "";
     tr.cells[C.name].textContent = p.name || "-";
     tr.cells[C.link].innerHTML = linkBadge(p);
     var lc = tr.cells[C.lc];
     lc.textContent = !l ? "—" : l.busy ? t("lc_running") : "";
-    if (l && !l.busy) lc.appendChild(ctBadge(l.cls, l.text));
+    if (l && !l.busy) lc.appendChild(ctTap(ctBadge(l.cls, l.text), p, any));
     var cc = tr.cells[C.cable];
     cc.textContent = r.busy ? t("ct_running") : r.err ? r.err : r.pairs ? "" : "—";
     if (r.pairs && !r.busy) {
         var v = ctVerdict(r);
-        cc.appendChild(ctBadge(v[0], v[1]));
+        cc.appendChild(ctTap(ctBadge(v[0], v[1]), p, any));
     }
     var dc = tr.cells[C.dist],
-        near = r.pairs && !r.busy && !r.empty ? ctNearest(r) : null,
+        near = r.pairs && !r.busy && !r.empty ? (r.disc ? [ctFarEnd(r), false] : ctNearest(r)) : null,
         far = near && near[1] && !isNaN(near[0]);
     dc.textContent = near ? ctDist(near[0], near[1]) : r.empty && !r.busy ? "—" : "";
     dc.classList.toggle("mut", !!far);
     dc.title = far ? t("ct_ok_tip") : "";
     tr.cells[C.when].textContent = r.busy ? "" : r.when || (r.pairs ? t("ct_kept") : "—");
     tr.cells[C.act].querySelector("button").disabled = ctBusy;
+    if (open) ctDetail(p, any);
     // the rule under a port closes its group: under the last line shown
-    var noted = open && ctDetail(p);
     tr.classList.toggle("ct-grp", !open);
     CT_SUB.forEach(function(pair, i) {
         var s = $("ct-sub" + p.port + pair);
         s.style.display = open ? "" : "none";
-        s.classList.toggle("ct-grp", open && !noted && i === CT_SUB.length - 1);
+        s.classList.toggle("ct-grp", open && i === CT_SUB.length - 1);
     });
-    var nr = $("ct-note" + p.port);
-    nr.style.display = noted ? "" : "none";
-    nr.classList.toggle("ct-grp", !!noted);
 }
 
 function ctRows() {
@@ -1473,15 +1567,6 @@ function ctRows() {
             for (n = 0; n < C.n; n++) s.insertCell();
             s.cells[C.dist].className = "num";
         });
-        // messages: one place under every port, from its left edge
-        var nr = tb.insertRow();
-        nr.id = "ct-note" + p.port;
-        nr.className = "ct-sub ct-msgs";
-        nr.style.display = "none";
-        nr.insertCell();
-        var nc = nr.insertCell();
-        nc.colSpan = C.n - 1;
-        nc.className = "ct-wrap";
     });
     S.ports.forEach(ctRow);
     $("ct-all").disabled = ctBusy;
@@ -1677,6 +1762,8 @@ function lcRun() {
             };
             LC[p.port].kv = txt ? {
                 len: +((txt.match(/Cable length: about (\d+) m/) || [])[1] || 0),
+                // as 24 AWG solid copper: printed apart when a cable type is set
+                raw: +((txt.match(/\((\d+) m as 24 AWG solid copper\)/) || txt.match(/Cable length: about (\d+) m/) || [])[1] || 0),
                 link: link,
                 best: best,
                 rise: rise,

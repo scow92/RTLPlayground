@@ -161,11 +161,12 @@ label.row span.lb{width:110px;flex:none;color:var(--fg2);font-size:13px}
 .ctl.cab{line-height:1.2;text-align:left;white-space:nowrap}
 .ctl.cab small{display:block;font-size:11px;color:var(--fg2)}
 #ct-table td{border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ct-table tr.ct-sub td.ct-wrap{white-space:normal;overflow:visible}
-/* the messages stay in view, as wide as the screen, while the table scrolls */
-#ct-table .ct-box{position:sticky;left:0;max-width:calc(100vw - 96px)}
-#ct-table tr.ct-msgs td{padding-top:6px}
-#ct-table .ct-msg{margin:2px 0;line-height:1.45}
+/* a result pill with findings opens them in a popup */
+#ct-table .badge.tap{cursor:pointer}
+#ct-table .badge.tap::after{content:" \24D8";opacity:.75}
+#ct-table .badge.tap:hover{box-shadow:inset 0 0 0 1px currentColor}
+#ct-table .badge.tap:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.ct-msg{margin:0 0 8px;line-height:1.45}
 #ct-table tr.ct-grp td{border-bottom:1px solid var(--bd)}
 #ct-table tr.ct-sub td{padding-top:2px;padding-bottom:2px;font-size:12px}
 #ct-table tr.ct-sub:hover td{background:none}
