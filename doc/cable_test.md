@@ -13,9 +13,12 @@ Pair A: ok at 12.4 m
 Pair B: open at 12.5 m
 Pair C: short at 3.0 m
 Pair D: short to another pair at 3.0 m
+Linked at 100M before the test
 ```
 The `Tested` line is the switch's local time when the result came; it is left
-out when NTP has not set the clock (see `ntp.md`). `impedance mismatch` is the
+out when NTP has not set the clock (see `ntp.md`). The last line is the port's
+link just before the test (10M, 100M, 1G or 2.5G), or `No link before the
+test`. `impedance mismatch` is the
 other fault reported. Distances are estimates. A good pair has no fault to
 measure to; its distance is where the PHY read the far end, and is left out
 when it read none. It can read short: on a 4 m patch cable two pairs read
@@ -30,6 +33,20 @@ cable shorter than 3.5 m reads the same; a cable unplugged at its far end
 still shows its open at its length. An empty socket reading 0.5 m rather than
 0 suggests distances may read about 0.5 m long. PoE stays on during the test. On an RTL8372, only the ports of its internal PHYs
 can be tested.
+
+### A device still sending
+The port is powered down for a second before the test so that a linked
+partner stops sending, which would make every pair read short to another pair.
+With its link gone the partner still sends link pulses while it tries to get
+it back, and the test can read the pair it sends on as a short at the device.
+On a 100M camera at about 40 m, twelve tests in a row each read exactly one of
+A and B short, at 40.7 m or 42.4 m, and the other OK: B in nine, A in three,
+as the camera moved its transmitter between the two pairs (automatic MDI/MDI-X).
+C and D read 39.9 and 40.4 m every time. The PHY's status word was `0x50`
+(done, short) on the shorted pair and `0x60` (done, ok) on the other, with the
+busy flag (`0x01`) never set, so the PHY gives no sign of it. A pair the link
+ran on just before the test cannot be open or short, which is why the result
+says how the port was linked; the web UI uses it (see below).
 
 A 10/100 device powered by PoE usually shows a short on pairs C and D at the
 length of the cable: 802.3af/at requires it to accept power on either pair set,
@@ -162,9 +179,12 @@ not take PoE over those pairs. A gigabit device needs C and D, so on a faster
 link they are a Fault, as they are on a port without PoE. A pair the link ran
 on just before the test (A and B at 10 or 100 Mbit, all four faster) that
 reads open or short is Check too, with a note: a working link rules that out,
-and a 10/100 device keeps sending link pulses on B while the port is silenced,
-which the test can read as a short at the device. An impedance mismatch stays
-a Fault, as a working pair can have one. "The same distance" allows
+and the device keeps sending link pulses on A or B while the port is silenced
+(see "A device still sending"). The link comes from the result's last line, so
+this works for a result the page loads as well as for one it runs; with older
+firmware, which does not print it, only for a test run from the page. For a
+loaded result, whether PoE powered a device is taken from the port as it is
+now. An impedance mismatch stays a Fault, as a working pair can have one. "The same distance" allows
 for pairs reading different lengths, as they are twisted at different rates
 and so hold different lengths of copper: within 2 m, or 5% of the distance
 when that is more (the cabling standards allow pairs to differ by up to 45 ns

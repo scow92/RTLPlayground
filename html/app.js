@@ -1173,6 +1173,14 @@ function ctParse(txt) {
     return res;
 }
 
+/* The link before the test, as the switch recorded it: "100M", "DOWN", or
+ * undefined from a switch that does not say */
+function ctLinkBefore(txt) {
+    if (/^No link before the test/m.test(txt)) return "DOWN";
+    var m = txt.match(/^Linked at (\S+) before the test/m);
+    return m ? m[1] : undefined;
+}
+
 /* "Tested yyyy-mm-dd hh:mm:ss" from the switch's clock, without the seconds */
 function ctWhen(txt) {
     var m = txt.match(/^Tested (\d{4}-\d\d-\d\d \d\d:\d\d)/m);
@@ -1729,10 +1737,12 @@ function ctRun(port) {
             if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
             var pairs = ctParse(txt);
             if (!pairs) throw new Error(t("ct_none"));
+            var lb = ctLinkBefore(txt);
             CT[port] = {
                 pairs: pairs,
                 pd: pd,
-                link: link,
+                // the switch's own record, else the link the page saw
+                link: lb !== undefined ? lb : link,
                 // the switch's clock when it has the time, else this computer's
                 when: ctWhen(txt) || ctStamp(new Date())
             };
@@ -1762,11 +1772,18 @@ function ctLast() {
             var txt = r.body || "";
             var pairs = r.ok && /^Cable test port /m.test(txt) && !/timed out/.test(txt) ? ctParse(txt) : null;
             if (!pairs || CT[p.port]) return;
-            CT[p.port] = {
+            var r = CT[p.port] = {
                 pairs: pairs,
+                link: ctLinkBefore(txt),
                 when: ctWhen(txt)
             };
             ctRows();
+            // whether PoE powered a device then is not recorded: as it is now
+            ctPowered(p.port).then(function(pd) {
+                if (CT[p.port] !== r) return;
+                r.pd = pd;
+                ctRows();
+            });
         }).catch(function() {});
     });
 }

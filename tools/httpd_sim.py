@@ -665,27 +665,30 @@ class Handler(SimpleHTTPRequestHandler):
             # the switch stamps its result when NTP has set its clock
             head = (f"Logical Port: {port}\nCable test port {port}\n"
                     f"Tested {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(until))}")
+            # the link before the test, as the firmware prints it after the pairs
+            linked = ("2.5G" if port == 1 else "100M") if port % 2 else None
+            tail = f"\nLinked at {linked} before the test" if linked else "\nNo link before the test"
             if powered:
                 # a 10/100 PoE camera: its spare pairs are joined at its power input
                 return (f"{head}\nPair A: ok at 39.8 m\nPair B: ok at 40.1 m\n"
-                        "Pair C: short at 40.3 m\nPair D: short at 40.4 m").encode()
+                        "Pair C: short at 40.3 m\nPair D: short at 40.4 m" + tail).encode()
             if port == 3:
                 # a cable with nothing at the far end
                 return (f"{head}\nPair A: open at 12.5 m\nPair B: open at 12.5 m\n"
-                        "Pair C: open at 12.6 m\nPair D: open at 12.5 m").encode()
+                        "Pair C: open at 12.6 m\nPair D: open at 12.5 m" + tail).encode()
             if port == 5:
                 # a non-PoE 10/100 device whose spare pairs read short: a fault
                 return (f"{head}\nPair A: ok\nPair B: ok\n"
                         "Pair C: impedance mismatch at 8.1 m\n"
-                        "Pair D: short to another pair at 8.0 m").encode()
+                        "Pair D: short to another pair at 8.0 m" + tail).encode()
             if port == 2:
                 # a cable with nothing at the far end
                 return (f"{head}\nPair A: open at 2.3 m\nPair B: open at 2.3 m\n"
-                        "Pair C: open at 2.4 m\nPair D: open at 2.3 m").encode()
+                        "Pair C: open at 2.4 m\nPair D: open at 2.3 m" + tail).encode()
             # a good cable: the far end read on each pair, the first two at a
             # joint on the way, as a 4 m patch cable read
             return (f"{head}\nPair A: ok at 0.9 m\nPair B: ok at 1.0 m\n"
-                    "Pair C: ok at 4.4 m\nPair D: ok at 4.4 m").encode()
+                    "Pair C: ok at 4.4 m\nPair D: ok at 4.4 m" + tail).encode()
 
     def _api_poe(self):
         # the shape send_poe() writes: volts and milliamps as integers

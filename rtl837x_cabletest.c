@@ -34,6 +34,7 @@
 #define PHYSR_LINK		0x0004
 #define PHYSR_SPEED(v)		((((v) & 0x0600) >> 7) | (((v) & 0x0030) >> 4))
 #define PHYSR_100M		1
+#define PHYSR_2G5		5
 #define LINK_LEN_100M		0xa880	/* page 0xa88 reg 0x10: metres in bits 7..0 */
 /* No 2.5G length: Realtek's r8125 driver reads bits 9..2 of 0xacba, but on
  * this switch it held 0x1414 on two 2.5G links of different lengths and
@@ -65,6 +66,11 @@ __xdata uint32_t ct_when;	/* ntp_time_now() when the result came, 0 = time unkno
 __xdata uint8_t ct_pair;
 __xdata uint8_t ct_flags;
 __xdata uint16_t ct_bmcr;
+/* The link before the test: PHYSR speed code, or CT_NO_LINK. A pair the link
+ * ran on cannot be open or short, but the partner keeps sending on it while
+ * the port is silenced, which the test can read as a short. */
+#define CT_NO_LINK	0xff
+__xdata uint8_t ct_link;
 __xdata uint8_t ct_result[4];
 __xdata uint16_t ct_len[4];
 /* Per port: the cable's loss in % of 24 AWG solid copper (0 = not set) and its type. */
@@ -162,6 +168,26 @@ static void cabletest_print(void)
 		write_char('0' + ct_len[ct_pair] % 10);
 		print_string(" m\n");
 	}
+	switch (ct_link) {
+	case CT_NO_LINK:
+		print_string("No link before the test\n");
+		return;
+	case 0:
+		print_string("Linked at 10M");
+		break;
+	case PHYSR_100M:
+		print_string("Linked at 100M");
+		break;
+	case 2:
+		print_string("Linked at 1G");
+		break;
+	case PHYSR_2G5:
+		print_string("Linked at 2.5G");
+		break;
+	default:
+		return;
+	}
+	print_string(" before the test\n");
 }
 
 /* The ports with one of the switch's own 2.5G PHYs, which have the cable test
@@ -319,6 +345,8 @@ void cabletest_run(void) __banked
 	}
 
 	ct_port = phy_settings.port;
+	phy_read(ct_port, PHY_MMD31, PHY_MMD31_PHYSR);
+	ct_link = SFR_DATA_U16 & PHYSR_LINK ? PHYSR_SPEED(SFR_DATA_U16) : CT_NO_LINK;
 	phy_read(ct_port, PHY_MMD31, PHY_MMD31_FEDCR);
 	ct_bmcr = SFR_DATA_U16;
 

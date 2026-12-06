@@ -129,6 +129,33 @@ static void t_plain(void)
 	      "a good pair gives the far end when the PHY read one");
 }
 
+static void t_link_before(void)
+{
+	printf("[test] the result says how the port was linked before the test\n");
+	reset();
+	physr = 0;
+	cabletest_run();
+	run_ticks(3 * SYS_TICK_HZ);
+	CHECK(strstr(out_buf, "Pair D: short at 15.2 m\nNo link before the test\n") != NULL,
+	      "no link: said after the pairs");
+	reset();
+	physr = 0x30dc;		/* up, 100M, as the switch read it */
+	cabletest_run();
+	physr = 0;			/* down during the test */
+	run_ticks(3 * SYS_TICK_HZ);
+	CHECK(strstr(out_buf, "Pair D: short at 15.2 m\nLinked at 100M before the test\n") != NULL,
+	      "100M: the speed read before the port was silenced");
+	out_reset();
+	cabletest_show();
+	CHECK(strstr(out_buf, "Linked at 100M before the test\n") != NULL, "show repeats it");
+	reset();
+	physr = 0x3adc;		/* up, 2.5G, as the switch read it */
+	cabletest_run();
+	run_ticks(3 * SYS_TICK_HZ);
+	CHECK(strstr(out_buf, "Linked at 2.5G before the test\n") != NULL, "2.5G");
+	physr = 0;
+}
+
 static void t_time(void)
 {
 	printf("[test] with the time known, the result says when it was taken\n");
@@ -291,6 +318,7 @@ int main(void)
 	printf("== rtl837x_cabletest.c tests ==\n");
 	t_plain();
 	t_time();
+	t_link_before();
 	t_busy();
 	t_link_length();
 	t_cable_type();
