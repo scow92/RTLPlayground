@@ -28,10 +28,10 @@ from real faults, so the web UI never shows them as OK (see below).
 
 ## Web UI
 The Ports tab has a Cable diagnostics table with one row per RJ45 port: its
-name, its link, the link check, one verdict for the cable with a summary such
-as `C, D: Short 40.3–40.4 m`, and the date and time of the test. Clicking a
-port opens its details underneath: each pair with its result and distance, the
-link check in words, and a note where one applies.
+name, its link, the result of the link check, the result of the cable test and
+the date and time of the test. Clicking a port opens its details underneath: a
+table with one row per pair (result and distance), the link check in words,
+and a note where one applies.
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
