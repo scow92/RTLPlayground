@@ -1248,12 +1248,29 @@ function ctFarEnd(r) {
     }, 0) / ps.length;
 }
 
+/* The pairs the link ran on just before the test: A and B at 10 or 100
+ * Mbit, all four faster; none when it was down or is not known. */
+function ctLinkPairs(r) {
+    var l = r.link || "";
+    return /^10{1,2}M/.test(l) ? ["A", "B"] : l && l !== "DOWN" ? ["A", "B", "C", "D"] : [];
+}
+
+/* A pair that carried the link just before the test and now reads open or
+ * short: a working link rules that out, so the device at the far end was
+ * still sending on it (a 10/100 device keeps sending link pulses on B while
+ * the port is silenced). A mismatch can be real on a working pair. */
+function ctBusyPair(r, pair) {
+    var k = r.pairs[pair] && r.pairs[pair].key;
+    return (k === "ct_open" || k === "ct_short" || k === "ct_cross") && ctLinkPairs(r).indexOf(pair) >= 0;
+}
+
 /* Badge class of one pair's result */
 function ctPairCls(r, pair) {
     var k = r.pairs[pair].key;
     if (r.empty || r.disc) return "badge";
     if (k === "ct_ok") return "badge ok";
     if (k === "ct_unknown") return "badge";
+    if (ctBusyPair(r, pair)) return "badge warn";
     return (pair === "C" || pair === "D") && ctPoeLike(r) ? "badge warn" : "badge bad";
 }
 
@@ -1548,14 +1565,21 @@ function ctMessages(r, l, port) {
         d: ctDist(ctFarEnd(r))
     })]);
     else if (r.pairs) {
+        var busy = ["A", "B", "C", "D"].filter(function(p) {
+            return ctBusyPair(r, p);
+        });
         ctGroups(r, function(p) {
-            return poe && (p === "C" || p === "D");
+            return poe && (p === "C" || p === "D") || busy.indexOf(p) >= 0;
         }).forEach(function(g) {
             out.push([g.key === "ct_unknown" ? "" : "bad", t("ct_m_" + g.key.slice(3), {
                 p: g.pairs,
                 d: g.d
             })]);
         });
+        if (busy.length) out.push(["warn", t("ct_busy_note", {
+            p: busy.join(", "),
+            l: r.link.replace(/-.*/, "")
+        })]);
         if (poe) out.push(["warn", t("ct_poe_note")]);
     }
     var k = l && l.kv;
