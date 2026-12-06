@@ -19,7 +19,16 @@ out when NTP has not set the clock (see `ntp.md`). `impedance mismatch` is the
 other fault reported. Distances are estimates. A good pair has no fault to
 measure to; its distance is where the PHY read the far end, and is left out
 when it read none. It can read short: on a 4 m patch cable two pairs read
-4.4 m and two 0.9 to 1.0 m, at a joint on the way. PoE stays on during the test. On an RTL8372, only the ports of its internal PHYs
+4.4 m and two 0.9 to 1.0 m, at a joint on the way.
+
+The test cannot tell a fault within about 3 m of the switch from the switch's
+own socket. With nothing plugged in, five ports read open at 0.5 m on some
+pairs and shorts or impedance mismatches at 0.5 to 2.9 m on the others, which
+cannot be real. The web UI shows a port with no link and every pair a fault
+within 3.5 m as No cable (grey) rather than Fault, with a line saying that a
+cable shorter than 3.5 m reads the same; a cable unplugged at its far end
+still shows its open at its length. An empty socket reading 0.5 m rather than
+0 suggests distances may read about 0.5 m long. PoE stays on during the test. On an RTL8372, only the ports of its internal PHYs
 can be tested.
 
 A 10/100 device powered by PoE usually shows a short on pairs C and D at the

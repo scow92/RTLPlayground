@@ -1147,9 +1147,26 @@ function ctPoeLike(r) {
         c.key === "ct_short" && d.key === "ct_short" && Math.abs(c.m - d.m) <= 2);
 }
 
+/* Within this distance the test cannot tell a fault from the switch's own
+ * socket: with nothing plugged in, ports read open at 0.5 m and shorts or
+ * mismatches up to 2.9 m on the other pairs. */
+var CT_NEAR_M = 3.5;
+
+/* No link, and every pair a fault within CT_NEAR_M: what an empty port
+ * reads. The link as it was at the test, else as it is now. */
+function ctEmpty(r, p) {
+    var link = r.link !== undefined ? r.link : p && p.link;
+    if (link !== "DOWN") return false;
+    return ["A", "B", "C", "D"].every(function(x) {
+        var y = r.pairs[x];
+        return y && y.key !== "ct_ok" && !(y.m > CT_NEAR_M);
+    });
+}
+
 /* Badge class of one pair's result */
 function ctPairCls(r, pair) {
     var k = r.pairs[pair].key;
+    if (r.empty) return "badge";
     if (k === "ct_ok") return "badge ok";
     if (k === "ct_unknown") return "badge";
     return (pair === "C" || pair === "D") && ctPoeLike(r) ? "badge warn" : "badge bad";
@@ -1157,6 +1174,7 @@ function ctPairCls(r, pair) {
 
 /* One verdict for the cable: [badge class, text] */
 function ctVerdict(r) {
+    if (r.empty) return ["badge", t("ct_v_empty")];
     var cls = ["A", "B", "C", "D"].filter(function(p) {
         return r.pairs[p];
     }).map(function(p) {
@@ -1337,7 +1355,10 @@ function ctGroups(r, skip) {
 function ctMessages(r, l) {
     var out = [],
         poe = r.pairs ? ctPoeLike(r) : false;
-    if (r.pairs) {
+    if (r.empty) out.push(["", t("ct_m_empty", {
+        d: CT_NEAR_M.toFixed(1) + " m"
+    })]);
+    else if (r.pairs) {
         ctGroups(r, function(p) {
             return poe && (p === "C" || p === "D");
         }).forEach(function(g) {
@@ -1368,6 +1389,7 @@ function ctRow(p) {
         has = !!(r.pairs || (l && l.kv)),
         open = has && CT_OPEN[p.port],
         C = CT_COL;
+    r.empty = !!r.pairs && ctEmpty(r, p);
     tr.style.cursor = has ? "pointer" : "";
     tr.cells[C.open].textContent = has ? (open ? "▾" : "▸") : "";
     tr.cells[C.name].textContent = p.name || "-";
@@ -1382,9 +1404,9 @@ function ctRow(p) {
         cc.appendChild(ctBadge(v[0], v[1]));
     }
     var dc = tr.cells[C.dist],
-        near = r.pairs && !r.busy ? ctNearest(r) : null,
+        near = r.pairs && !r.busy && !r.empty ? ctNearest(r) : null,
         far = near && near[1] && !isNaN(near[0]);
-    dc.textContent = near ? ctDist(near[0], near[1]) : "";
+    dc.textContent = near ? ctDist(near[0], near[1]) : r.empty && !r.busy ? "—" : "";
     dc.classList.toggle("mut", !!far);
     dc.title = far ? t("ct_ok_tip") : "";
     tr.cells[C.when].textContent = r.busy ? "" : r.when || (r.pairs ? t("ct_kept") : "—");
