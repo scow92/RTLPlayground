@@ -8,13 +8,15 @@ a second, then each wire pair is tested. `port <n> cabletest show` prints
 `Cable test running` until the result is there, then one line per pair:
 ```
 Cable test port 3
+Tested 2026-12-06 14:02:33
 Pair A: ok
 Pair B: open at 12.5 m
 Pair C: short at 3.0 m
 Pair D: short to another pair at 3.0 m
 ```
-`impedance mismatch` is the other fault reported. Distances are estimates. PoE
-stays on during the test. On an RTL8372, only the ports of its internal PHYs
+The `Tested` line is the switch's local time when the result came; it is left
+out when NTP has not set the clock (see `ntp.md`). `impedance mismatch` is the
+other fault reported. Distances are estimates. PoE stays on during the test. On an RTL8372, only the ports of its internal PHYs
 can be tested.
 
 A 10/100 device powered by PoE usually shows a short on pairs C and D at the
@@ -26,21 +28,24 @@ from real faults, so the web UI never shows them as OK (see below).
 
 ## Web UI
 The Ports tab has a Cable diagnostics table with one row per RJ45 port: its
-name, its link, a link check, the result for each pair with the distance, and
-when it was tested.
+name, its link, the link check, one verdict for the cable with a summary such
+as `C, D: Short 40.3–40.4 m`, and the date and time of the test. Clicking a
+port opens its details underneath: each pair with its result and distance, the
+link check in words, and a note where one applies.
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
-that came up slower (Slower, 1G possible) usually has a bad pair. It also reads
-the receive error counter (`rxB` in `/traffic.json`) twice, 10 s apart, and
-shows Errors +n when it rose, or the count since the switch started.
+that came up slower (Slower) usually has a bad pair. It also reads the receive
+error counter (`rxB` in `/traffic.json`) twice, 10 s apart, and shows
+Errors +n when it rose.
 
 Test runs the cable test on one port and Test all ports on every enabled port
 in turn; both ask first, because each link goes down during its test. Results
 stay in the table while the page is open; on opening the page, the switch's
-last result fills its row. Faults are red. C and D shorts at the same distance
-are amber instead, with a note, only on a port that powered a device over a 10
-or 100 Mbit link just before the test: the pattern of a 10/100 PoE device, which
-is still a fault when the cable is longer than that distance or the device does
+last result fills its row, with its time when the switch had one. The cable
+verdict is OK, Fault (red) or Check (amber). Check is used only for C and D
+shorts at the same distance on a port that powered a device over a 10 or 100
+Mbit link just before the test: the pattern of a 10/100 PoE device, which is
+still a fault when the cable is longer than that distance or the device does
 not take PoE over those pairs. A gigabit device needs C and D, so on a faster
-link they stay red, as they do on a port without PoE.
+link they are a Fault, as they are on a port without PoE.

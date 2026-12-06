@@ -604,7 +604,9 @@ class Handler(SimpleHTTPRequestHandler):
             _, until, powered = state["cabletest"]
             if time.time() < until:
                 return f"Logical Port: {port}\nCable test running".encode()
-            head = f"Logical Port: {port}\nCable test port {port}"
+            # the switch stamps its result when NTP has set its clock
+            head = (f"Logical Port: {port}\nCable test port {port}\n"
+                    f"Tested {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(until))}")
             if powered:
                 # a 10/100 PoE camera: its spare pairs are joined at its power input
                 return (f"{head}\nPair A: ok\nPair B: ok\n"
@@ -617,6 +619,10 @@ class Handler(SimpleHTTPRequestHandler):
                 # a non-PoE 10/100 device whose spare pairs read short: a fault
                 return (f"{head}\nPair A: ok\nPair B: ok\n"
                         "Pair C: short at 8.1 m\nPair D: short at 8.0 m").encode()
+            if port == 2:
+                # a cable with nothing at the far end
+                return (f"{head}\nPair A: open at 2.3 m\nPair B: open at 2.3 m\n"
+                        "Pair C: open at 2.4 m\nPair D: open at 2.3 m").encode()
             return f"{head}\nPair A: ok\nPair B: ok\nPair C: ok\nPair D: ok".encode()
 
     def _api_poe(self):

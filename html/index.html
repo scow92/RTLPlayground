@@ -283,10 +283,9 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
           <button class="ctl" id="ct-all" data-i18n="ct_all">Test all ports</button>
         </div>
         <div class="scrollx"><table class="t" id="ct-table">
-          <thead><tr><th data-i18n="c_port">Port</th><th data-i18n="c_name">Name</th><th data-i18n="c_link">Link</th><th data-i18n="lc_col">Link check</th><th>A</th><th>B</th><th>C</th><th>D</th><th data-i18n="ct_when">Tested</th><th></th></tr></thead>
+          <thead><tr><th data-i18n="c_port">Port</th><th data-i18n="c_name">Name</th><th data-i18n="c_link">Link</th><th data-i18n="lc_col">Link check</th><th data-i18n="ct_cable">Cable</th><th data-i18n="ct_when">Tested</th><th></th></tr></thead>
           <tbody></tbody></table></div>
-        <p class="small" id="ct-poe" style="display:none;margin-top:8px" data-i18n="ct_poe_note">Amber: on a port that powered a 10/100 device, pairs C and D read short at the same distance. Such a device usually joins these pairs at its power input, which reads like this. It is a fault if the cable is longer than that distance or the device does not take PoE over these pairs.</p>
-        <p class="small mut" style="margin-top:8px" data-i18n="ct_note">Check links reads each link's speed, the fastest speed both ends support, and receive errors over 10 s, without interrupting anything. Test measures each wire pair for an open or a short and the distance to it; the link goes down for a few seconds, PoE stays on.</p>
+        <p class="small mut" style="margin-top:8px" data-i18n="ct_note">Check links reads each link's speed, the fastest speed both ends support, and receive errors over 10 s, without interrupting anything. Test measures each wire pair for an open or a short and the distance to it; the link goes down for a few seconds, PoE stays on. Click a port for the details.</p>
       </div>
     </section>
 
