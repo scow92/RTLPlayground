@@ -855,9 +855,36 @@ function cableLabel(btn, p) {
     }));
 }
 
-function cableDialog(i) {
+/* The cable type whose loss is closest to pct, in % of 24 AWG solid copper:
+ * {g, b}, wire size and conductor indexes. Copper first; CCA only when no
+ * copper cable comes within 10%. */
+function cableSuggest(pct) {
+    var best = null;
+    [[0, 1], [2, 3]].some(function(builds) {
+        CABLE_AWG.forEach(function(a, g) {
+            builds.forEach(function(b) {
+                var d = Math.abs(cableLoss(g, b) - pct);
+                if (!best || d < best.d) best = {
+                    g: g,
+                    b: b,
+                    d: d
+                };
+            });
+        });
+        return best.d <= 0.1 * pct;
+    });
+    return best;
+}
+
+/* The port's cable type dialog. hint: {far, pct} when the length from signal
+ * loss disagrees with the far end the cable test found, which preselects the
+ * closest type and offers to match the cable test exactly. */
+function cableDialog(i, hint) {
     var p = S.ports[i],
-        c = p.cableType || 0;
+        c = p.cableType || 0,
+        lk = LC[p.port] && LC[p.port].kv,
+        sg = hint && cableSuggest(hint.pct);
+    if (sg) c = (c ? c & 0xe0 : 2 << 5) | (sg.g << 2) | sg.b;
 
     function sel(opts, v) {
         var s = h("select", {
@@ -893,9 +920,12 @@ function cableDialog(i) {
         });
 
     function show() {
+        var loss = cableLoss(+awg.value, +bld.value);
         info.textContent = t("cab_factor", {
-            f: (cableLoss(+awg.value, +bld.value) / 100).toFixed(2)
-        }) + (+bld.value & 2 ? " " + t("cab_cca_note") : "");
+            f: (loss / 100).toFixed(2)
+        }) + (+bld.value & 2 ? " " + t("cab_cca_note") : "") + (lk && lk.raw ? " " + t("cab_len", {
+            m: Math.round(lk.raw * 100 / loss)
+        }) : "");
     }
     cat.onchange = function() {
         awg.value = String(CABLE_CAT_AWG[+cat.value]);
@@ -903,9 +933,16 @@ function cableDialog(i) {
     };
     awg.onchange = bld.onchange = show;
     show();
+    var top = hint ? h("p", {
+        class: "small",
+        text: t("cab_hint", {
+            l: lk.len + " m",
+            d: ctDist(hint.far)
+        })
+    }) : null;
     modal(t("cab_title", {
         p: p.port
-    }), h("div", null, [field(t("cab_cat"), cat), field(t("cab_awg"), awg), field(t("cab_build"), bld), info]), [
+    }), h("div", null, [top, field(t("cab_cat"), cat), field(t("cab_awg"), awg), field(t("cab_build"), bld), info].filter(Boolean)), [
         h("button", {
             class: "ctl",
             text: t("cab_clear"),
@@ -913,6 +950,15 @@ function cableDialog(i) {
                 cableSend(i, "none", 0, 100);
             }
         }),
+        hint ? h("button", {
+            class: "ctl",
+            text: t("cab_exact", {
+                f: hint.pct
+            }),
+            onclick: function() {
+                cableSend(i, String(hint.pct), 0, hint.pct);
+            }
+        }) : null,
         h("button", {
             class: "ctl",
             text: t("c_cancel"),
@@ -928,7 +974,7 @@ function cableDialog(i) {
                 cableSend(i, CABLE_CATS[k] + " " + CABLE_AWG[g] + " " + CABLE_BUILDS[b], ((k + 1) << 5) | (g << 2) | b, cableLoss(g, b));
             }
         })
-    ]);
+    ].filter(Boolean));
 }
 
 function cableSend(i, arg, type, loss) {
@@ -938,6 +984,12 @@ function cableSend(i, arg, type, loss) {
         p.cableType = type;
         p.cable = loss;
         cableLabel($("pcab" + i), p);
+        // the length from signal loss follows the new cable without a new check
+        var k = LC[p.port] && LC[p.port].kv;
+        if (k && k.raw) {
+            k.len = Math.round(k.raw * 100 / (loss || 100));
+            ctRows();
+        }
         return true;
     }).catch(function() {
         return false;
@@ -1343,6 +1395,27 @@ function ctDetail(p, any) {
     });
 }
 
+/* Disagreements already prompted for, by port, far end and raw length */
+var CT_ASKED = {};
+
+/* After a test or a link check: the cable type dialog for the first port
+ * whose length from signal loss disagrees with the cable test, once each,
+ * when nothing else runs and no other dialog is open. */
+function ctPrompt() {
+    setTimeout(function() {
+        if (ctBusy || lcBusy || !S.ports || $("mback").classList.contains("show")) return;
+        S.ports.some(function(p, i) {
+            var c = ctCalib(CT[p.port] || {}, LC[p.port]);
+            if (!c) return false;
+            var key = p.port + ":" + c.far.toFixed(1) + ":" + LC[p.port].kv.raw;
+            if (CT_ASKED[key]) return false;
+            CT_ASKED[key] = true;
+            cableDialog(i, c);
+            return true;
+        });
+    }, 400);
+}
+
 /* The findings of a port in a popup, opened from its result pills; with a
  * button that sets the cable to match the cable test, when that helps. */
 function ctPopup(p) {
@@ -1367,13 +1440,7 @@ function ctPopup(p) {
         class: "ctl pri",
         text: t("ct_calib"),
         onclick: function() {
-            var i = S.ports.indexOf(p),
-                k = l.kv;
-            cableSend(i, String(c.pct), 0, c.pct).then(function(ok) {
-                if (!ok) return;
-                k.len = Math.round(k.raw * 100 / c.pct);
-                ctRows();
-            });
+            cableDialog(S.ports.indexOf(p), c);
         }
     }));
     modal(t("ct_f_title", {
@@ -1632,6 +1699,7 @@ function ctRun(port) {
     }).then(function() {
         ctBusy = false;
         ctRows();
+        ctPrompt();
     });
 }
 
@@ -1780,6 +1848,7 @@ function lcRun() {
     }).then(function() {
         lcBusy = false;
         ctRows();
+        ctPrompt();
     });
 }
 

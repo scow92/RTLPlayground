@@ -125,9 +125,16 @@ The cable test finds a cable's far end in two cases: every pair open at the
 same place on a port with no link (shown as Disconnected, grey, not a fault:
 the cable is whole up to there; its Distance is the pairs' average), and the
 C and D pattern of a 10/100 PoE device. When the length from signal loss is
-more than 15% off that far end, the popup offers Match the cable test, which
-sets the port's cable to the loss that makes them agree (`port <n> cable
-<percent>`, shown as Custom; Save to flash keeps it).
+more than 15% off that far end, usually because the port's cable type is not
+set, the cable type dialog opens by itself once a test or Check links has
+finished (once per disagreement, only when nothing else runs and no other
+dialog is open; Test all ports prompts at the end). It says what disagrees,
+preselects the cable type whose loss comes closest (copper first, CCA only
+when no copper type is within 10%) and shows the length it gives; Match
+exactly sets the loss that makes them agree instead (`port <n> cable
+<percent>`, shown as Custom). The popup's Set cable type opens the same
+dialog. Saving a cable type, from there or from Port configuration, corrects
+the length shown at once, without a new check; Save to flash keeps it.
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
