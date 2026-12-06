@@ -33,10 +33,11 @@ refused: test it the usual way. The C and D join is copper inside the device,
 so it still shows with PoE off.
 
 ## Web UI
-The Ports tab has a Cable test card: pick a port, Run test, and the result
-appears as a table once the switch has it, after a few seconds. It asks first,
-because the link goes down during the test. When the port powers a device and
-a pair shows a fault that the C and D join does not explain, it offers to test
-again with PoE off. Picking a port shows the last result the switch kept for
-it, so a result is not lost when the test cut the connection the page came
-through.
+The Ports tab has a Cable test table with one row per RJ45 port: its name, its
+link, the result for each pair with the distance, and when it was tested. Test
+runs one port and Test all ports runs every enabled port in turn; both ask
+first, because each link goes down during its test. Results stay in the table
+while the page is open; on opening the page, the switch's last result fills its
+row. Pairs C and D joined at a powered device show as Joined (PoE). When a
+port powers a device and a pair still shows a fault, its row offers Test with
+PoE off, which asks first because the device restarts.

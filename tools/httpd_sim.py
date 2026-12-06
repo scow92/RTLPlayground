@@ -606,8 +606,11 @@ class Handler(SimpleHTTPRequestHandler):
                 b = "ok" if poe_off else "short at 40.7 m"
                 return (f"{head}\nPair A: ok\nPair B: {b}\n"
                         "Pair C: short at 40.3 m\nPair D: short at 40.4 m").encode()
-            return (f"{head}\nPair A: ok\nPair B: ok\n"
-                    "Pair C: open at 12.5 m\nPair D: short to another pair at 3.0 m").encode()
+            if port == 3:
+                # a cable with nothing at the far end
+                return (f"{head}\nPair A: open at 12.5 m\nPair B: open at 12.5 m\n"
+                        "Pair C: open at 12.6 m\nPair D: open at 12.5 m").encode()
+            return f"{head}\nPair A: ok\nPair B: ok\nPair C: ok\nPair D: ok".encode()
 
     def _api_poe(self):
         # the shape send_poe() writes: volts and milliamps as integers

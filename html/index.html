@@ -278,14 +278,11 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
         <p class="small mut" style="margin-top:8px" data-i18n="pt_sfp_note">SFP speed is set per slot and is not saved in the startup config.</p>
       </div>
       <div class="card" style="margin-top:16px"><h2 data-i18n="ct_title">Cable test</h2>
-        <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="small mut" data-i18n="c_port">Port</span>
-          <select class="in" id="ct-port"></select>
-          <button class="ctl pri" id="ct-run" data-i18n="ct_run">Run test</button>
-          <span class="small mut" id="ct-state"></span>
+        <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 10px">
+          <button class="ctl" id="ct-all" data-i18n="ct_all">Test all ports</button>
         </div>
-        <div class="scrollx"><table class="t" id="ct-table" style="display:none;margin-top:10px">
-          <thead><tr><th data-i18n="ct_pair">Pair</th><th data-i18n="ct_result">Result</th><th class="num" data-i18n="ct_dist">Distance</th></tr></thead>
+        <div class="scrollx"><table class="t" id="ct-table">
+          <thead><tr><th data-i18n="c_port">Port</th><th data-i18n="c_name">Name</th><th data-i18n="c_link">Link</th><th>A</th><th>B</th><th>C</th><th>D</th><th data-i18n="ct_when">Tested</th><th></th></tr></thead>
           <tbody></tbody></table></div>
         <p class="small" id="ct-joined" style="display:none;margin-top:8px" data-i18n="ct_joined_note">Pairs C and D are joined at the device: a 10/100 PoE device takes power over them, so this is normal and the distance is the cable length.</p>
         <p class="small mut" style="margin-top:8px" data-i18n="ct_note">Checks each wire pair of an RJ45 cable for an open or a short and estimates the distance to it. The link goes down for a few seconds during the test; PoE stays on.</p>
