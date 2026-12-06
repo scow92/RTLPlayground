@@ -56,17 +56,15 @@ var LANG = {
         lc_slow: "Slower",
         ct_note: "Check links reads each link's speed, the fastest speed both ends support, and receive errors over 10 s, without interrupting anything. Test measures each wire pair for an open or a short and the distance to it; the link goes down for a few seconds, PoE stays on. Click a port for the details.",
         ct_cable: "Cable test",
-        ct_pair: "Pair",
-        ct_result: "Result",
         ct_dist: "Distance",
         ct_v_fault: "Fault",
         ct_v_check: "Check",
         ct_kept: "Time unknown",
         ct_poe_note: "C and D read short at the same distance on a port that powered a device over a 10/100 link. Such a device usually joins these pairs at its power input, which reads like this. It is a fault if the cable is longer than that distance or the device does not take PoE over these pairs.",
-        lc_d_slower: "Linked at {l}, but both ends support {b}: a pair may be bad.",
-        lc_d_best: "Linked at {l}, the fastest both ends support.",
-        lc_d_link: "Linked at {l}.",
-        lc_d_err: "{n} receive errors in {s} s, {t} since the switch started.",
+        lc_k_speed: "Speed",
+        lc_k_best: "Both ends",
+        lc_k_err: "Errors {s} s",
+        lc_k_total: "Since start",
         ct_q_t: "Cable test on port {p}",
         ct_q: "The link on this port goes down for a few seconds while the cable is measured. PoE stays on.",
         ct_running: "Testing…",
@@ -536,17 +534,15 @@ var LANG = {
         lc_slow: "低速",
         ct_note: "リンクを確認は、各リンクの速度、両端が対応する最大速度、10 秒間の受信エラーを、何も中断せずに読み取ります。テストは各ペアの断線・短絡とその位置までの距離を測定します。テスト中は数秒間リンクが切れます。PoE は止まりません。詳細はポートをクリックしてください。",
         ct_cable: "ケーブルテスト",
-        ct_pair: "ペア",
-        ct_result: "結果",
         ct_dist: "距離",
         ct_v_fault: "異常",
         ct_v_check: "要確認",
         ct_kept: "時刻不明",
         ct_poe_note: "10/100 リンクで機器に給電していたポートで、C と D が同じ距離で短絡と表示されています。こうした機器は通常、電源入力でこれらのペアを結線しているため、このように表示されます。ケーブルがこの距離より長い場合や、機器がこれらのペアから PoE を受けていない場合は故障です。",
-        lc_d_slower: "{l} でリンクしていますが、両端とも {b} に対応しています。ペアに不良がある可能性があります。",
-        lc_d_best: "{l} でリンク (両端が対応する最大速度)。",
-        lc_d_link: "{l} でリンク。",
-        lc_d_err: "{s} 秒間に受信エラー {n} 件、スイッチ起動後 {t} 件。",
+        lc_k_speed: "速度",
+        lc_k_best: "両端",
+        lc_k_err: "エラー {s} 秒",
+        lc_k_total: "起動後",
         ct_q_t: "ポート {p} のケーブルテスト",
         ct_q: "ケーブルの測定中、このポートのリンクが数秒間切れます。PoE は止まりません。",
         ct_running: "テスト中…",
@@ -917,17 +913,15 @@ var LANG = {
         lc_slow: "降速",
         ct_note: "检查链路会读取每条链路的速率、两端都支持的最高速率以及 10 秒内的接收错误，不会中断任何连接。测试会检测每个线对是否断路或短路及其距离；测试期间链路会断开几秒，PoE 保持供电。点击端口查看详情。",
         ct_cable: "线缆测试",
-        ct_pair: "线对",
-        ct_result: "结果",
         ct_dist: "距离",
         ct_v_fault: "故障",
         ct_v_check: "需检查",
         ct_kept: "时间未知",
         ct_poe_note: "在通过 10/100 链路为设备供电的端口上，C 和 D 在相同距离处显示短路。此类设备通常在电源输入端将这两对线相连，因此会这样显示。如果线缆比该距离更长，或设备并非通过这两对线取电，则属于故障。",
-        lc_d_slower: "以 {l} 连接，但两端都支持 {b}：可能有线对损坏。",
-        lc_d_best: "以 {l} 连接，为两端都支持的最高速率。",
-        lc_d_link: "以 {l} 连接。",
-        lc_d_err: "{s} 秒内 {n} 个接收错误，交换机启动以来 {t} 个。",
+        lc_k_speed: "速率",
+        lc_k_best: "两端",
+        lc_k_err: "错误 {s} 秒",
+        lc_k_total: "启动以来",
         ct_q_t: "端口 {p} 的线缆测试",
         ct_q: "测量线缆期间该端口链路会断开几秒。PoE 保持供电。",
         ct_running: "测试中…",
@@ -1372,17 +1366,15 @@ var LANG = {
         lc_slow: "Más lento",
         ct_note: "Comprobar enlaces lee la velocidad de cada enlace, la mayor velocidad que admiten ambos extremos y los errores de recepción durante 10 s, sin interrumpir nada. Probar mide cada par en busca de un corte o un cortocircuito y la distancia hasta él; el enlace cae unos segundos, PoE sigue encendido. Haz clic en un puerto para ver los detalles.",
         ct_cable: "Prueba de cable",
-        ct_pair: "Par",
-        ct_result: "Resultado",
         ct_dist: "Distancia",
         ct_v_fault: "Fallo",
         ct_v_check: "Revisar",
         ct_kept: "Hora desconocida",
         ct_poe_note: "C y D marcan cortocircuito a la misma distancia en un puerto que alimentaba un equipo por un enlace 10/100. Un equipo así suele unir estos pares en su entrada de alimentación, lo que se lee de este modo. Es un fallo si el cable es más largo que esa distancia o si el equipo no recibe PoE por estos pares.",
-        lc_d_slower: "Enlazado a {l}, pero ambos extremos admiten {b}: puede haber un par dañado.",
-        lc_d_best: "Enlazado a {l}, la mayor velocidad que admiten ambos extremos.",
-        lc_d_link: "Enlazado a {l}.",
-        lc_d_err: "{n} errores de recepción en {s} s, {t} desde el arranque del switch.",
+        lc_k_speed: "Velocidad",
+        lc_k_best: "Ambos extremos",
+        lc_k_err: "Errores {s} s",
+        lc_k_total: "Desde arranque",
         ct_q_t: "Prueba de cable en el puerto {p}",
         ct_q: "El enlace de este puerto cae unos segundos mientras se mide el cable. PoE sigue encendido.",
         ct_running: "Probando…",
@@ -1833,17 +1825,15 @@ var LANG = {
         lc_slow: "Plus lent",
         ct_note: "Vérifier les liens lit la vitesse de chaque lien, la vitesse maximale prise en charge des deux côtés et les erreurs de réception sur 10 s, sans rien interrompre. Tester mesure chaque paire pour une coupure ou un court-circuit et la distance jusqu'à celui-ci ; le lien tombe quelques secondes, le PoE reste allumé. Cliquez sur un port pour les détails.",
         ct_cable: "Test de câble",
-        ct_pair: "Paire",
-        ct_result: "Résultat",
         ct_dist: "Distance",
         ct_v_fault: "Défaut",
         ct_v_check: "À vérifier",
         ct_kept: "Heure inconnue",
         ct_poe_note: "C et D sont en court-circuit à la même distance sur un port qui alimentait un appareil via un lien 10/100. Un tel appareil relie généralement ces paires à son entrée d'alimentation, ce qui se lit ainsi. C'est un défaut si le câble est plus long que cette distance ou si l'appareil n'est pas alimenté par ces paires.",
-        lc_d_slower: "Lien à {l}, alors que les deux côtés prennent en charge {b} : une paire est peut-être défectueuse.",
-        lc_d_best: "Lien à {l}, la vitesse maximale des deux côtés.",
-        lc_d_link: "Lien à {l}.",
-        lc_d_err: "{n} erreurs de réception en {s} s, {t} depuis le démarrage du switch.",
+        lc_k_speed: "Vitesse",
+        lc_k_best: "Deux côtés",
+        lc_k_err: "Erreurs {s} s",
+        lc_k_total: "Depuis démarrage",
         ct_q_t: "Test de câble sur le port {p}",
         ct_q: "Le lien de ce port tombe quelques secondes pendant la mesure du câble. Le PoE reste actif.",
         ct_running: "Test en cours…",
@@ -2291,17 +2281,15 @@ var LANG = {
         lc_slow: "Langsamer",
         ct_note: "Links prüfen liest die Geschwindigkeit jedes Links, die höchste Geschwindigkeit, die beide Seiten können, und Empfangsfehler über 10 s, ohne etwas zu unterbrechen. Testen misst jedes Adernpaar auf Unterbrechung oder Kurzschluss und die Entfernung dorthin; der Link ist einige Sekunden unterbrochen, PoE bleibt an. Für Details auf einen Port klicken.",
         ct_cable: "Kabeltest",
-        ct_pair: "Paar",
-        ct_result: "Ergebnis",
         ct_dist: "Entfernung",
         ct_v_fault: "Fehler",
         ct_v_check: "Prüfen",
         ct_kept: "Zeit unbekannt",
         ct_poe_note: "C und D zeigen einen Kurzschluss in gleicher Entfernung, an einem Port, der ein Gerät über einen 10/100-Link versorgt hat. Ein solches Gerät verbindet diese Paare meist an seinem Stromeingang, was so aussieht. Ein Fehler liegt vor, wenn das Kabel länger als diese Entfernung ist oder das Gerät kein PoE über diese Paare bezieht.",
-        lc_d_slower: "Verbunden mit {l}, aber beide Seiten können {b}: ein Paar ist womöglich defekt.",
-        lc_d_best: "Verbunden mit {l}, der höchsten Geschwindigkeit beider Seiten.",
-        lc_d_link: "Verbunden mit {l}.",
-        lc_d_err: "{n} Empfangsfehler in {s} s, {t} seit dem Start des Switches.",
+        lc_k_speed: "Geschwindigkeit",
+        lc_k_best: "Beide Seiten",
+        lc_k_err: "Fehler {s} s",
+        lc_k_total: "Seit Start",
         ct_q_t: "Kabeltest an Port {p}",
         ct_q: "Die Verbindung an diesem Port fällt für einige Sekunden aus, während das Kabel gemessen wird. PoE bleibt an.",
         ct_running: "Test läuft…",
@@ -3734,64 +3722,87 @@ function ctPowered(port) {
 
 function ctBadge(cls, text) {
     return h("span", {
-        class: cls,
+        class: cls + " fx",
         text: text
     });
 }
 
-/* The detail row under a port: pairs, link check, note */
-function ctDetail(p, td) {
-    td.textContent = "";
-    var r = CT[p.port] || {},
-        l = LC[p.port];
-    if (r.pairs) {
-        // one row per pair, as `port <n> cabletest show` lists them
-        var tb = h("table", {
-            class: "t",
-            style: "width:auto;min-width:360px;margin-bottom:8px"
-        });
-        var hr = tb.createTHead().insertRow();
-        [
-            ["ct_pair", ""],
-            ["ct_result", ""],
-            ["ct_dist", "num"]
-        ].forEach(function(c) {
-            hr.appendChild(h("th", {
-                class: c[1],
-                text: t(c[0])
-            }));
-        });
-        var body = tb.createTBody();
-        ["A", "B", "C", "D"].forEach(function(pair) {
-            var x = r.pairs[pair];
-            if (!x) return;
-            var tr = body.insertRow();
-            tr.insertCell().textContent = pair;
-            tr.insertCell().appendChild(ctBadge(ctPairCls(r, pair), t(x.key)));
-            var c = tr.insertCell();
-            c.className = "num";
-            c.textContent = isNaN(x.m) ? "-" : x.m.toFixed(1) + " m";
-        });
-        // Set here, not left to table.t: its hover tint and its "no line under
-        // the last row" also reach a table nested in a row.
-        for (var n = 0; n < body.rows.length; n++)
-            for (var i = 0; i < body.rows[n].cells.length; i++) {
-                var cs = body.rows[n].cells[i].style;
-                cs.background = "var(--panel)";
-                cs.borderBottom = n < body.rows.length - 1 ? "1px solid var(--bd)" : "0";
-            }
-        td.appendChild(tb);
-        if (ctPoeLike(r)) td.appendChild(h("p", {
-            class: "small",
-            text: t("ct_poe_note")
-        }));
-    }
-    if (l && l.lines) l.lines.forEach(function(s) {
-        td.appendChild(h("p", {
-            class: "small mut",
-            text: s
-        }));
+/* Columns of the Cable diagnostics table */
+var CT_COL = {
+    open: 0,
+    port: 1,
+    name: 2,
+    link: 3,
+    lc: 4,
+    cable: 5,
+    dist: 6,
+    when: 7,
+    act: 8,
+    n: 9
+};
+
+function ctDist(m) {
+    return isNaN(m) ? "—" : m.toFixed(1) + " m";
+}
+
+/* The nearest distance of a pair that is not OK, for the port's own row */
+function ctNearest(r) {
+    var d = NaN;
+    ["A", "B", "C", "D"].forEach(function(p) {
+        var x = r.pairs[p];
+        if (x && x.key !== "ct_ok" && !isNaN(x.m) && !(d <= x.m)) d = x.m;
     });
+    return d;
+}
+
+/* "Speed  100M": a muted label and its value, for a detail line */
+function ctKv(cell, label, value, cls) {
+    cell.textContent = "";
+    cell.appendChild(h("span", {
+        class: "mut",
+        style: "display:inline-block;width:96px",
+        text: label
+    }));
+    cell.appendChild(h("span", {
+        class: cls || "",
+        text: value
+    }));
+}
+
+/* The four detail lines under a port: one per pair under Cable test and
+ * Distance, the link check's figures under Link check. */
+function ctDetail(p) {
+    var r = CT[p.port] || {},
+        l = LC[p.port],
+        lk = l && l.kv;
+    var lines = [lk ? [t("lc_k_speed"), lk.link ? lcLabel(lk.link) : "—", lk.link && lk.best > lk.link ? "warn" : ""] : null,
+        lk ? [t("lc_k_best"), lk.best ? lcLabel(lk.best) : "—", ""] : null,
+        lk ? [t("lc_k_err", {
+            s: LC_SAMPLE_MS / 1000
+        }), String(lk.rise), lk.rise > 0 ? "bad" : ""] : null,
+        lk ? [t("lc_k_total"), String(lk.total), ""] : null
+    ];
+    ["A", "B", "C", "D"].forEach(function(pair, i) {
+        var tr = $("ct-sub" + p.port + pair),
+            x = r.pairs && r.pairs[pair];
+        var lc = tr.cells[CT_COL.lc];
+        if (lines[i]) ctKv(lc, lines[i][0], lines[i][1], lines[i][2] && "badge-text " + lines[i][2]);
+        else lc.textContent = "";
+        var c = tr.cells[CT_COL.cable];
+        c.textContent = "";
+        if (x) {
+            c.appendChild(h("span", {
+                class: "mut",
+                style: "display:inline-block;width:22px",
+                text: pair
+            }));
+            c.appendChild(ctBadge(ctPairCls(r, pair), t(x.key)));
+        }
+        tr.cells[CT_COL.dist].textContent = x ? ctDist(x.m) : "";
+    });
+    var note = $("ct-note" + p.port).cells[CT_COL.cable];
+    note.textContent = r.pairs && ctPoeLike(r) ? t("ct_poe_note") : "";
+    return !!note.textContent;
 }
 
 function ctRow(p) {
@@ -3799,42 +3810,55 @@ function ctRow(p) {
     if (!tr) return;
     var r = CT[p.port] || {},
         l = LC[p.port],
-        has = !!(r.pairs || (l && l.lines)),
-        open = has && CT_OPEN[p.port];
+        has = !!(r.pairs || (l && l.kv)),
+        open = has && CT_OPEN[p.port],
+        C = CT_COL;
     tr.style.cursor = has ? "pointer" : "";
-    tr.cells[0].textContent = (has ? (open ? "▾ " : "▸ ") : "") + p.port;
-    tr.cells[1].textContent = p.name || "-";
-    tr.cells[2].innerHTML = linkBadge(p);
-    var lc = tr.cells[3];
-    lc.textContent = !l ? "-" : l.busy ? t("lc_running") : "";
+    tr.cells[C.open].textContent = has ? (open ? "▾" : "▸") : "";
+    tr.cells[C.name].textContent = p.name || "-";
+    tr.cells[C.link].innerHTML = linkBadge(p);
+    var lc = tr.cells[C.lc];
+    lc.textContent = !l ? "—" : l.busy ? t("lc_running") : "";
     if (l && !l.busy) lc.appendChild(ctBadge(l.cls, l.text));
-    var cc = tr.cells[4];
-    cc.textContent = r.busy ? t("ct_running") : r.err ? r.err : r.pairs ? "" : "-";
+    var cc = tr.cells[C.cable];
+    cc.textContent = r.busy ? t("ct_running") : r.err ? r.err : r.pairs ? "" : "—";
     if (r.pairs && !r.busy) {
         var v = ctVerdict(r);
         cc.appendChild(ctBadge(v[0], v[1]));
     }
-    tr.cells[5].textContent = r.busy ? "" : r.when || (r.pairs ? t("ct_kept") : "-");
-    tr.cells[6].querySelector("button").disabled = ctBusy;
-    var dr = $("ct-det" + p.port);
-    dr.style.display = open ? "" : "none";
-    if (open) ctDetail(p, dr.cells[0]);
+    tr.cells[C.dist].textContent = r.pairs && !r.busy ? ctDist(ctNearest(r)) : "";
+    tr.cells[C.when].textContent = r.busy ? "" : r.when || (r.pairs ? t("ct_kept") : "—");
+    tr.cells[C.act].querySelector("button").disabled = ctBusy;
+    // the rule under a port closes its group: under the last line shown
+    var noted = open && ctDetail(p);
+    tr.classList.toggle("ct-grp", !open);
+    ["A", "B", "C", "D"].forEach(function(pair, i) {
+        var s = $("ct-sub" + p.port + pair);
+        s.style.display = open ? "" : "none";
+        s.classList.toggle("ct-grp", open && !noted && i === 3);
+    });
+    var nr = $("ct-note" + p.port);
+    nr.style.display = noted ? "" : "none";
+    nr.classList.toggle("ct-grp", !!noted);
 }
 
 function ctRows() {
-    var tb = $("ct-table").tBodies[0];
+    var tb = $("ct-table").tBodies[0],
+        C = CT_COL;
     if (!S.ports) return;
     if (!tb.rows.length) S.ports.forEach(function(p) {
         if (p.isSFP) return;
-        var tr = tb.insertRow();
+        var tr = tb.insertRow(),
+            n;
         tr.id = "ct-row" + p.port;
-        for (var n = 0; n < 6; n++) tr.insertCell();
-        tr.cells[3].style.whiteSpace = "nowrap";
-        tr.cells[5].className = "small mut";
-        tr.cells[5].style.whiteSpace = "nowrap";
-        var b = tr.insertCell();
-        b.className = "num";
-        b.appendChild(h("button", {
+        tr.className = "ct-port ct-grp";
+        for (n = 0; n < C.n; n++) tr.insertCell();
+        tr.cells[C.open].className = "ct-chev";
+        tr.cells[C.port].textContent = p.port;
+        tr.cells[C.dist].className = "num";
+        tr.cells[C.when].className = "small mut ct-when";
+        tr.cells[C.act].className = "num";
+        tr.cells[C.act].appendChild(h("button", {
             class: "ctl",
             text: t("ct_test"),
             onclick: function(e) {
@@ -3850,15 +3874,23 @@ function ctRows() {
             CT_OPEN[p.port] = !CT_OPEN[p.port];
             ctRow(p);
         });
-        var dr = tb.insertRow();
-        dr.id = "ct-det" + p.port;
-        dr.style.display = "none";
-        var td = dr.insertCell();
-        td.colSpan = 7;
-        // the page background, not the hover tint; a bar ties it to its port
-        td.style.background = "var(--panel)";
-        td.style.borderLeft = "3px solid var(--bd)";
-        td.style.paddingLeft = "24px";
+        // detail lines, in the same columns as the port row
+        ["A", "B", "C", "D"].forEach(function(pair) {
+            var s = tb.insertRow();
+            s.id = "ct-sub" + p.port + pair;
+            s.className = "ct-sub";
+            s.style.display = "none";
+            for (n = 0; n < C.n; n++) s.insertCell();
+            s.cells[C.dist].className = "num";
+        });
+        var nr = tb.insertRow();
+        nr.id = "ct-note" + p.port;
+        nr.className = "ct-sub";
+        nr.style.display = "none";
+        for (n = 0; n < C.cable; n++) nr.insertCell();
+        var nc = nr.insertCell();
+        nc.colSpan = C.n - C.cable;
+        nc.className = "small ct-wrap";
     });
     S.ports.forEach(ctRow);
     $("ct-all").disabled = ctBusy;
@@ -4036,17 +4068,7 @@ function lcRun() {
                 link = lcLink(txt),
                 best = lcBest(txt),
                 total = after[p.port] || 0,
-                rise = total - (before[p.port] || 0),
-                lines = [];
-            if (link) lines.push(t(best > link ? "lc_d_slower" : best ? "lc_d_best" : "lc_d_link", {
-                l: lcLabel(link),
-                b: lcLabel(best)
-            }));
-            lines.push(t("lc_d_err", {
-                n: rise,
-                s: LC_SAMPLE_MS / 1000,
-                t: total
-            }));
+                rise = total - (before[p.port] || 0);
             LC[p.port] = rise > 0 ? {
                 cls: "badge bad",
                 text: t("lc_errors", {
@@ -4062,7 +4084,12 @@ function lcRun() {
                 cls: "badge ok",
                 text: t("ct_ok")
             };
-            LC[p.port].lines = lines;
+            LC[p.port].kv = txt ? {
+                link: link,
+                best: best,
+                rise: rise,
+                total: total
+            } : null;
         });
     }).catch(function() {
         ports.forEach(function(p) {
