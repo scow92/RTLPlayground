@@ -1599,7 +1599,7 @@ function ctRow(p) {
     var dc = tr.cells[C.dist],
         near = r.pairs && !r.busy && !r.empty ? (r.disc ? [ctFarEnd(r), false] : ctNearest(r)) : null,
         far = near && near[1] && !isNaN(near[0]);
-    dc.textContent = near ? ctDist(near[0], near[1]) : r.empty && !r.busy ? "—" : "";
+    dc.textContent = r.busy ? "" : near ? ctDist(near[0], near[1]) : "—";
     dc.classList.toggle("mut", !!far);
     dc.title = far ? t("ct_ok_tip") : "";
     tr.cells[C.when].textContent = r.busy ? "" : r.when || (r.pairs ? t("ct_kept") : "—");
