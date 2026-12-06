@@ -923,7 +923,7 @@ void parse_port(void)
 					 "\nport <port> [10m|100m|1g|2g5|duplex] [half|full]" \
 					 "\nport <port> lldp [block|permit]" \
 					 "\nport <port> cabletest [show]" \
-					 "\nport <port> cable [solid|patch24|patch26|<100-250>]" \
+					 "\nport <port> cable [none|<category> <awg> <conductor>|<50-250>]" \
 					 "\nport <port> name [custom port name]\n");
 		return;
 	}
@@ -1370,32 +1370,55 @@ err:
 }
 
 
-/* `port <n> cable [solid|patch24|patch26|<100-250>]`: the cable's loss in %
- * of solid cable, which the length from signal loss is corrected for. */
+/* `port <n> cable [none | <category> <awg> <conductor> | <50-250>]`: the cable
+ * the length from signal loss is corrected for (rtl837x_cabletest.h). */
+static __code const char * __code const cable_cats[CABLE_CATS] = {
+	"cat5", "cat5e", "cat6", "cat6a", "cat7", "cat8"
+};
+static __code const uint8_t cable_awg[CABLE_GAUGES] = {22, 23, 24, 26, 28};
+static __code const char * __code const cable_builds[CABLE_BUILDS] = {
+	"solid", "stranded", "cca", "cca-stranded"
+};
+
+static uint8_t cable_word(uint8_t w, __code const char * __code const *names, uint8_t n)
+{
+	__xdata uint8_t i;
+
+	for (i = 0; i < n; i++)
+		if (cmd_compare(w, (__code const uint8_t *)names[i]))
+			return i;
+	return 0xff;
+}
+
 static void parse_cable_type(void)
 {
-	__xdata uint8_t loss;
-	__xdata uint8_t n;
+	__xdata uint8_t cat, gauge, build, n;
+	__xdata uint8_t type = CABLE_NONE, loss = 0;
 
 	if (cmd_words_len == 3) {
 		cable_type_show(phy_settings.port);
 		return;
 	}
-	if (cmd_words_len != 4)
-		goto err;
-	if (cmd_compare(3, "solid")) {
-		loss = CABLE_SOLID;
-	} else if (cmd_compare(3, "patch24")) {
-		loss = CABLE_PATCH24;
-	} else if (cmd_compare(3, "patch26")) {
-		loss = CABLE_PATCH26;
-	} else {
+	if (cmd_words_len == 6) {
+		cat = cable_word(3, cable_cats, CABLE_CATS);
+		build = cable_word(5, cable_builds, CABLE_BUILDS);
+		n = atoi_byte(cmd_words_b[4]);
+		if (cat == 0xff || build == 0xff || !n || cmd_buffer[cmd_words_b[4] + n] > ' ')
+			goto err;
+		for (gauge = 0; gauge < CABLE_GAUGES && cable_awg[gauge] != atoi_results_u8; gauge++)
+			;
+		if (gauge == CABLE_GAUGES)
+			goto err;
+		type = CABLE_TYPE(cat, gauge, build);
+	} else if (cmd_words_len == 4 && !cmd_compare(3, "none")) {
 		n = atoi_byte(cmd_words_b[3]);
-		if (!n || cmd_buffer[cmd_words_b[3] + n] > ' ')
+		if (!n || cmd_buffer[cmd_words_b[3] + n] > ' ' || !atoi_results_u8)
 			goto err;
 		loss = atoi_results_u8;
+	} else if (cmd_words_len != 4) {
+		goto err;
 	}
-	switch (cable_type_set(phy_settings.port, loss)) {
+	switch (cable_type_set(phy_settings.port, type, loss)) {
 	case CABLE_TYPE_OK:
 		cable_type_show(phy_settings.port);
 		return;
@@ -1404,7 +1427,7 @@ static void parse_cable_type(void)
 		return;
 	}
 err:
-	cmd_error("port <port> cable [solid|patch24|patch26|<100-250>]\n");
+	cmd_error("port <port> cable [none|<cat5..cat8> <22|23|24|26|28> <solid|stranded|cca|cca-stranded>|<50-250>]\n");
 }
 
 

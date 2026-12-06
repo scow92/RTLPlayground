@@ -182,7 +182,7 @@ var CONF_CMDS = [
     /^ingress(\s+\d+[tua])+$/, /^ingress\s+[tua]$/,
     /^port\s+\d+\s+(10m|100m|1g|2g5|5g|10g|auto|on|off)(\s+(half|full))?$/,
     /^port\s+\d+\s+name(\s+\S+)?$/,
-    /^port\s+\d+\s+cable\s+(solid|patch24|patch26|\d{3})$/,
+    /^port\s+\d+\s+cable\s+(none|cat(5|5e|6|6a|7|8)\s+(22|23|24|26|28)\s+(solid|stranded|cca|cca-stranded)|\d{2,3})$/,
     /^port\s+\d+\s+lldp\s+(permit|block)+$/,
     /^poe\s+port\s+\d+\s+(on|off)$/, /^poe\s+global\s+(on|off)$/,
     /^led\s+(on|off)$/, /^led\s+night\s+(([01]?\d|2[0-3]):[0-5]\d\s+([01]?\d|2[0-3]):[0-5]\d|off)$/,
@@ -811,41 +811,134 @@ var SPEED_MAP = {
     "10M-HD": "10m half"
 };
 
-/* Cable types (`port <n> cable`): the cable's loss in % of solid cable, which
- * the switch divides its length from signal loss by. */
-var CABLE_TYPES = [
-    [100, "solid", "pt_cab_solid"],
-    [120, "patch24", "pt_cab_p24"],
-    [150, "patch26", "pt_cab_p26"]
-];
+/* Cable type (`port <n> cable <category> <awg> <conductor>`, rtl837x_cabletest.h):
+ * from wire size and conductor the switch works out the cable's loss and
+ * corrects its length from signal loss for it. /ports.json gives "cable", the
+ * loss in % of 24 AWG solid copper, and "cableType": category + 1 in bits 7-5,
+ * wire size in bits 4-2, conductor in bits 1-0 (0 = not set, or a loss set on
+ * the console). */
+var CABLE_CATS = ["cat5", "cat5e", "cat6", "cat6a", "cat7", "cat8"],
+    CABLE_CAT_LABEL = ["Cat5", "Cat5e", "Cat6", "Cat6a", "Cat7", "Cat8"],
+    CABLE_CAT_AWG = [2, 2, 1, 1, 1, 0], // usual wire size: 24 AWG for Cat5/5e, 23 for Cat6/6a/7, 22 for Cat8
+    CABLE_AWG = [22, 23, 24, 26, 28],
+    CABLE_AWG_LOSS = [79, 89, 100, 126, 159],
+    CABLE_BUILDS = ["solid", "stranded", "cca", "cca-stranded"];
 
-function cableSelect(i, loss) {
-    var sel = h("select", {
-        class: "in",
-        id: "pcab" + i,
-        title: t("pt_cab_tip")
-    });
-    CABLE_TYPES.forEach(function(c) {
-        sel.appendChild(h("option", {
-            value: String(c[0]),
-            text: t(c[2])
-        }));
-    });
-    cableValue(sel, loss);
-    return sel;
+/* As the switch works it out: stranded and CCA each 1.2 times */
+function cableLoss(g, b) {
+    var l = CABLE_AWG_LOSS[g];
+    if (b & 1) l = Math.floor((l * 120 + 50) / 100);
+    if (b & 2) l = Math.floor((l * 120 + 50) / 100);
+    return l;
 }
 
-/* Show the switch's setting, adding a choice for a custom loss set on the console. */
-function cableValue(sel, loss) {
-    var v = String(loss);
-    if (!sel.querySelector('option[value="' + v + '"]'))
-        sel.appendChild(h("option", {
-            value: v,
-            text: t("pt_cab_custom", {
-                n: loss
-            })
-        }));
-    sel.value = v;
+function cableText(p) {
+    var c = p.cableType || 0;
+    if (c) return CABLE_CAT_LABEL[(c >> 5) - 1] + " " + CABLE_AWG[(c >> 2) & 7] + " AWG " + t("cab_b" + (c & 3) + "_s");
+    return p.cable && p.cable !== 100 ? t("pt_cab_custom", {
+        n: p.cable
+    }) : t("pt_cab_none");
+}
+
+/* The Cable button: category and wire size, the conductor small underneath. */
+function cableLabel(btn, p) {
+    var c = p.cableType || 0;
+    btn.textContent = "";
+    btn.title = cableText(p) + "\n" + t("pt_cab_tip");
+    if (!c) {
+        btn.textContent = cableText(p);
+        return;
+    }
+    btn.appendChild(document.createTextNode(CABLE_CAT_LABEL[(c >> 5) - 1] + " · " + CABLE_AWG[(c >> 2) & 7] + " AWG"));
+    btn.appendChild(h("small", {
+        text: t("cab_b" + (c & 3) + "_s")
+    }));
+}
+
+function cableDialog(i) {
+    var p = S.ports[i],
+        c = p.cableType || 0;
+
+    function sel(opts, v) {
+        var s = h("select", {
+            class: "in"
+        });
+        opts.forEach(function(o, k) {
+            s.appendChild(h("option", {
+                value: String(k),
+                text: o
+            }));
+        });
+        s.value = String(v);
+        return s;
+    }
+
+    function field(label, el) {
+        return h("p", null, [h("label", {
+            class: "row"
+        }, [h("span", {
+            class: "lb",
+            text: label
+        }), el])]);
+    }
+    var cat = sel(CABLE_CAT_LABEL, c ? (c >> 5) - 1 : 1),
+        awg = sel(CABLE_AWG.map(function(a) {
+            return a + " AWG – " + t("cab_g" + a)
+        }), c ? (c >> 2) & 7 : 2),
+        bld = sel([0, 1, 2, 3].map(function(k) {
+            return t("cab_b" + k)
+        }), c ? c & 3 : 0),
+        info = h("p", {
+            class: "small mut"
+        });
+
+    function show() {
+        info.textContent = t("cab_factor", {
+            f: (cableLoss(+awg.value, +bld.value) / 100).toFixed(2)
+        }) + (+bld.value & 2 ? " " + t("cab_cca_note") : "");
+    }
+    cat.onchange = function() {
+        awg.value = String(CABLE_CAT_AWG[+cat.value]);
+        show();
+    };
+    awg.onchange = bld.onchange = show;
+    show();
+    modal(t("cab_title", {
+        p: p.port
+    }), h("div", null, [field(t("cab_cat"), cat), field(t("cab_awg"), awg), field(t("cab_build"), bld), info]), [
+        h("button", {
+            class: "ctl",
+            text: t("cab_clear"),
+            onclick: function() {
+                cableSend(i, "none", 0, 100);
+            }
+        }),
+        h("button", {
+            class: "ctl",
+            text: t("c_cancel"),
+            onclick: closeModal
+        }),
+        h("button", {
+            class: "ctl pri",
+            text: t("cab_save"),
+            onclick: function() {
+                var k = +cat.value,
+                    g = +awg.value,
+                    b = +bld.value;
+                cableSend(i, CABLE_CATS[k] + " " + CABLE_AWG[g] + " " + CABLE_BUILDS[b], ((k + 1) << 5) | (g << 2) | b, cableLoss(g, b));
+            }
+        })
+    ]);
+}
+
+function cableSend(i, arg, type, loss) {
+    var p = S.ports[i];
+    closeModal();
+    postCmd("port " + p.port + " cable " + arg).then(function() {
+        p.cableType = type;
+        p.cable = loss;
+        cableLabel($("pcab" + i), p);
+    }).catch(function() {});
 }
 
 function speedLabel(s) {
@@ -885,8 +978,17 @@ function buildPorts() {
         mc.textContent = "-";
         tr.insertCell().appendChild(spd);
         var cc = tr.insertCell();
-        if (p.cable) cc.appendChild(cableSelect(i, p.cable));
-        else cc.textContent = "—";
+        if (p.cable) {
+            var cb = h("button", {
+                class: "ctl cab",
+                id: "pcab" + i,
+                onclick: function() {
+                    cableDialog(i)
+                }
+            });
+            cableLabel(cb, p);
+            cc.appendChild(cb);
+        } else cc.textContent = "—";
         var sw = h("label", {
             class: "switch"
         }, [h("input", {
@@ -926,7 +1028,7 @@ function portsStatus() {
             v = p.isSFP ? 0 : (p.adv && p.adv.length === 1 ? SPEED_MAP[p.adv[0]] : "auto");
         if (sel && v && document.activeElement !== sel) sel.value = v;
         var cab = $("pcab" + i);
-        if (cab && p.cable && document.activeElement !== cab) cableValue(cab, p.cable);
+        if (cab && p.cable) cableLabel(cab, p);
         ctRow(p);
     });
 }
@@ -951,13 +1053,6 @@ function applyPort(i) {
         if (!p.enabled) cmds.push("port " + p.port + " on");
         cmds.push("sfp " + S.sfpSlot[i] + " " + spd);
     } else cmds.push("port " + p.port + " " + spd);
-    var cab = $("pcab" + i);
-    if (cab && +cab.value !== p.cable) {
-        var ct = CABLE_TYPES.filter(function(c) {
-            return c[0] === +cab.value
-        })[0];
-        cmds.push("port " + p.port + " cable " + (ct ? ct[1] : cab.value));
-    }
     if (mtu && mtu !== S.mtu[i]) {
         if (mtu < 64 || mtu > 16383) {
             toast(t("pt_mtu_err"), "err");
@@ -3870,7 +3965,7 @@ function mergeConf(base, texts) {
                 drop(new RegExp("^port " + m[1] + " name( |$)"));
                 return;
             }
-            if ((m = line.match(/^port (\d{1,2}) cable solid$/))) {
+            if ((m = line.match(/^port (\d{1,2}) cable none$/))) {
                 drop(new RegExp("^port " + m[1] + " cable "));
                 return;
             }

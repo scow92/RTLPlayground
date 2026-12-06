@@ -50,22 +50,43 @@ Copper-clad aluminium reads long in the same way.
 
 ### Cable type
 ```
-port <n> cable [solid|patch24|patch26|<100-250>]
+port <n> cable <category> <awg> <conductor>
+port <n> cable <50-250>
+port <n> cable none
+port <n> cable
 ```
-sets how much signal the port's cable loses, as a percentage of solid cable,
-and the length is divided by it: `solid` 100 (the default), `patch24` 120 and
-`patch26` 150, the factors the cabling standards (TIA-568) allow patch cords of
-24 AWG and 26 AWG stranded wire, or a measured percentage. With a type set,
-`port <n> show` gives both figures:
+The length from signal loss is calibrated for standard solid cable. The cable
+type says what the port's cable is, and the switch divides the length by how
+much more (or less) signal that cable loses than 24 AWG solid copper:
+
+- category: `cat5`, `cat5e`, `cat6`, `cat6a`, `cat7` or `cat8`. It is kept and
+  shown, but does not change the figure: the wire does.
+- wire size: `22`, `23`, `24`, `26` or `28` AWG. At these frequencies the loss
+  goes with 1 / wire diameter: 22 AWG 0.79, 23 AWG 0.89, 24 AWG 1.00, 26 AWG
+  1.26, 28 AWG 1.59. The 23 AWG figure matches the gap between the cabling
+  standard's Cat6 and Cat5e loss limits (19.8 and 22.0 dB per 100 m at 100 MHz).
+- conductor: `solid` copper, `stranded` copper (patch cable, 1.2 times),
+  `cca` (solid copper-clad aluminium) or `cca-stranded`. Stranded 24 AWG then
+  comes to 1.2 and stranded 26 AWG to 1.51, the patch cord allowances of the
+  cabling standards (1.2 and 1.5). CCA is not allowed by the standards and has
+  no standard figure: it lies between copper and aluminium (about 1.28 at these
+  frequencies), and 1.2 is an estimate.
+
+`port 3 cable cat5e 26 stranded` gives
 ```
-Cable length: about 39 m, from signal loss on 26 AWG patch cable (59 m as solid cable)
+Cable length: about 39 m, from signal loss on Cat5e 26 AWG stranded copper (59 m as 24 AWG solid copper)
 ```
-`port <n> cable` alone prints the setting (`Cable type: 26 AWG patch cable`). It
-is refused on a port without the length from signal loss. The setting is part
-of the startup configuration once saved; `solid` removes the line. The two
-patch-cable readings above, corrected as 26 AWG, give 14 m and 39 m against
-15.5 m and 40.4 m from the cable test. The cable test's own distances are not
-changed: they come from the time an echo takes, not from the loss.
+A number instead sets the loss in % of 24 AWG solid copper directly, e.g. for
+a cable measured against a known length; `none` clears the type, and
+`port <n> cable` alone prints it:
+```
+Cable type: Cat5e 26 AWG stranded copper, 151% of the loss of 24 AWG solid copper
+```
+It is refused on a port without the length from signal loss, and becomes part
+of the startup configuration once saved. The two patch-cable readings above,
+as Cat5e 26 AWG stranded, give 14 m and 39 m against 15.5 m and 40.4 m from the
+cable test. The cable test's own distances are not changed: they come from the
+time an echo takes, not from the loss.
 
 ## Web UI
 The Ports tab has a Cable diagnostics table with one row per RJ45 port: its
@@ -83,9 +104,11 @@ Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
 that came up slower (Slower) usually has a bad pair, and it takes the cable
 length from the same output (shown as ≈ n m, corrected for the cable type;
-hovering over it explains where it comes from). The cable type is set in the
-Cable column of Port configuration, with Apply, and kept by Save to flash; a
-percentage set on the console shows there as Custom. It also reads the receive
+hovering over it explains where it comes from). The cable type is set from
+the Cable column of Port configuration: its button opens a dialog with the
+category, wire size and conductor, shows the factor they give, and sends the
+setting on Save (Clear removes it); Save to flash keeps it. A percentage set
+on the console shows there as Custom. It also reads the receive
 error counter (`rxB` in `/traffic.json`) twice, 10 s apart, and shows
 Errors +n when it rose.
 

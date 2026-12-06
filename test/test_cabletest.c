@@ -189,57 +189,92 @@ static void t_link_length(void)
 	machine_detected.isRTL8373 = 1;
 }
 
+/* Categories, wire sizes and conductors as cable_type_set() numbers them */
+enum { CAT5, CAT5E, CAT6, CAT6A, CAT7, CAT8 };
+enum { AWG22, AWG23, AWG24, AWG26, AWG28 };
+enum { SOLID, STRANDED, CCA, CCA_STRANDED };
+
 static void t_cable_type(void)
 {
 	printf("[test] the cable type corrects the length from signal loss\n");
 	machine_detected.isRTL8373 = 1;
 	physr = PHYSR_UP_100M;
-	len_100m = 0x053b;	/* 59 m as solid cable */
+	len_100m = 0x053b;	/* 59 m as 24 AWG solid copper */
 
-	CHECK(cable_type_get(2) == CABLE_SOLID, "solid by default");
-	out_reset();
-	cable_length_show(2);
-	CHECK(strcmp(out_buf, "Cable length: about 59 m, from signal loss\n") == 0, "solid: as measured");
-
-	CHECK(cable_type_set(2, CABLE_PATCH26) == CABLE_TYPE_OK, "26 AWG patch cable set");
-	CHECK(cable_type_get(2) == 150, "read back as 150 %");
-	out_reset();
-	cable_length_show(2);
-	CHECK(strcmp(out_buf, "Cable length: about 39 m, from signal loss on 26 AWG patch cable (59 m as solid cable)\n") == 0,
-	      "59 m / 1.5 = 39 m, with the uncorrected figure");
+	CHECK(cable_type_get(2) == CABLE_LOSS_REF && cable_type_code(2) == CABLE_NONE, "not set by default");
 	out_reset();
 	cable_type_show(2);
-	CHECK(strcmp(out_buf, "Cable type: 26 AWG patch cable\n") == 0, "type shown by name");
-
-	CHECK(cable_type_set(2, CABLE_PATCH24) == CABLE_TYPE_OK, "24 AWG");
+	CHECK(strcmp(out_buf, "Cable type: not set, counted as 24 AWG solid copper\n") == 0, "shown as not set");
 	out_reset();
 	cable_length_show(2);
-	CHECK(strstr(out_buf, "about 49 m, from signal loss on 24 AWG patch cable") != NULL, "59 m / 1.2 = 49 m, rounded");
+	CHECK(strcmp(out_buf, "Cable length: about 59 m, from signal loss\n") == 0, "not set: as measured");
 
-	CHECK(cable_type_set(2, 145) == CABLE_TYPE_OK, "a custom loss");
+	/* the loss of each wire size and conductor */
+	static const struct { uint8_t gauge, build, loss; const char *what; } L[] = {
+		{AWG22, SOLID, 79, "22 AWG solid copper: 0.511/0.644 mm"},
+		{AWG23, SOLID, 89, "23 AWG solid copper: 0.511/0.573 mm (Cat6 vs Cat5e limit 19.8/22.0 dB)"},
+		{AWG24, SOLID, 100, "24 AWG solid copper: the reference"},
+		{AWG26, SOLID, 126, "26 AWG solid copper: 0.511/0.405 mm"},
+		{AWG28, SOLID, 159, "28 AWG solid copper: 0.511/0.321 mm"},
+		{AWG24, STRANDED, 120, "24 AWG stranded: the standard's 1.2"},
+		{AWG26, STRANDED, 151, "26 AWG stranded: the standard's 1.5"},
+		{AWG28, STRANDED, 191, "28 AWG stranded"},
+		{AWG24, CCA, 120, "24 AWG solid CCA: 1.2 estimated"},
+		{AWG28, CCA_STRANDED, 229, "28 AWG stranded CCA: the most, within 250"},
+	};
+	for (unsigned k = 0; k < sizeof L / sizeof L[0]; k++) {
+		cable_type_set(2, CABLE_TYPE(CAT5E, L[k].gauge, L[k].build), 0);
+		CHECK(cable_type_get(2) == L[k].loss, L[k].what);
+	}
+
+	CHECK(cable_type_set(2, CABLE_TYPE(CAT5E, AWG26, STRANDED), 0) == CABLE_TYPE_OK, "Cat5e 26 AWG stranded set");
+	CHECK(cable_type_code(2) == CABLE_TYPE(CAT5E, AWG26, STRANDED), "the type is kept");
 	out_reset();
 	cable_type_show(2);
-	CHECK(strcmp(out_buf, "Cable type: cable losing 145% of solid cable\n") == 0, "custom shown as a percentage");
+	CHECK(strcmp(out_buf, "Cable type: Cat5e 26 AWG stranded copper, 151% of the loss of 24 AWG solid copper\n") == 0,
+	      "type shown with its loss");
 	out_reset();
 	cable_length_show(2);
-	CHECK(strstr(out_buf, "about 41 m, from signal loss on cable losing 145% of solid cable") != NULL, "59 m / 1.45 = 41 m");
+	CHECK(strcmp(out_buf, "Cable length: about 39 m, from signal loss on Cat5e 26 AWG stranded copper (59 m as 24 AWG solid copper)\n") == 0,
+	      "59 m / 1.51 = 39 m, with the uncorrected figure");
 
-	CHECK(cable_type_set(2, 99) == CABLE_TYPE_BAD && cable_type_set(2, 251) == CABLE_TYPE_BAD, "out of range refused");
-	CHECK(cable_type_get(2) == 145, "a refused value leaves the setting");
-	CHECK(cable_type_get(3) == CABLE_SOLID, "other ports untouched");
+	cable_type_set(2, CABLE_TYPE(CAT6, AWG23, SOLID), 0);
+	out_reset();
+	cable_length_show(2);
+	CHECK(strstr(out_buf, "about 66 m, from signal loss on Cat6 23 AWG solid copper") != NULL, "23 AWG loses less: 59 m / 0.89 = 66 m");
+	cable_type_set(2, CABLE_TYPE(CAT8, AWG22, CCA_STRANDED), 0);
+	out_reset();
+	cable_type_show(2);
+	CHECK(strstr(out_buf, "Cat8 22 AWG stranded CCA") != NULL, "last category and conductor named");
+
+	CHECK(cable_type_set(2, CABLE_NONE, 145) == CABLE_TYPE_OK, "a loss set directly");
+	CHECK(cable_type_code(2) == CABLE_NONE && cable_type_get(2) == 145, "no type, 145 %");
+	out_reset();
+	cable_type_show(2);
+	CHECK(strcmp(out_buf, "Cable type: cable losing 145% of 24 AWG solid copper\n") == 0, "shown as a percentage");
+	out_reset();
+	cable_length_show(2);
+	CHECK(strstr(out_buf, "about 41 m, from signal loss on cable losing 145% of 24 AWG solid copper (59 m as") != NULL, "59 m / 1.45 = 41 m");
+
+	CHECK(cable_type_set(2, CABLE_NONE, 49) == CABLE_TYPE_BAD && cable_type_set(2, CABLE_NONE, 251) == CABLE_TYPE_BAD,
+	      "a loss out of range refused");
+	CHECK(cable_type_set(2, CABLE_TYPE(CAT8 + 1, AWG24, SOLID), 0) == CABLE_TYPE_BAD, "no 7th category");
+	CHECK(cable_type_set(2, CABLE_TYPE(CAT5E, AWG28 + 1, SOLID), 0) == CABLE_TYPE_BAD, "no 6th wire size");
+	CHECK(cable_type_set(2, 0x04, 0) == CABLE_TYPE_BAD, "a type without a category refused");
+	CHECK(cable_type_get(2) == 145, "a refused setting leaves the old one");
+	CHECK(cable_type_get(3) == CABLE_LOSS_REF, "other ports untouched");
 
 	len_100m = 0x00ff;	/* the most the register holds */
-	CHECK(cable_type_set(2, CABLE_LOSS_MIN) == CABLE_TYPE_OK, "back to solid");
-	CHECK(cable_type_get(2) == CABLE_SOLID, "solid again");
-	cable_type_set(2, CABLE_LOSS_MAX);
+	cable_type_set(2, CABLE_TYPE(CAT5E, AWG22, SOLID), 0);
 	out_reset();
 	cable_length_show(2);
-	CHECK(strstr(out_buf, "about 102 m,") != NULL, "255 m / 2.5 = 102 m: no overflow");
-	cable_type_set(2, CABLE_SOLID);
+	CHECK(strstr(out_buf, "about 323 m,") != NULL, "255 m / 0.79 = 323 m: no overflow");
+	CHECK(cable_type_set(2, CABLE_NONE, 0) == CABLE_TYPE_OK, "cleared");
+	CHECK(cable_type_get(2) == CABLE_LOSS_REF && cable_type_code(2) == CABLE_NONE, "not set again");
 
 	machine_detected.isRTL8373 = 0;
-	CHECK(cable_type_set(0, CABLE_PATCH26) == CABLE_TYPE_NO_PHY, "RTL8372 port 1: refused, no length there");
-	CHECK(cable_type_get(0) == 0, "and reported as having no type");
+	CHECK(cable_type_set(0, CABLE_TYPE(CAT5E, AWG26, STRANDED), 0) == CABLE_TYPE_NO_PHY, "RTL8372 port 1: refused, no length there");
+	CHECK(cable_type_get(0) == 0 && cable_type_code(0) == CABLE_NONE, "and reported as having no type");
 	machine_detected.isRTL8373 = 1;
 }
 

@@ -1048,10 +1048,12 @@ void send_ports(void)
 				json_add_array_string_item(JSONQUOTE("10M-HD"));
 
 			char_to_html(']');
-			w = cable_type_get(i);	/* the port's cable type, 0: no length from signal loss */
+			w = cable_type_get(i);	/* the cable's loss in %, 0: no length from signal loss */
 			if (w) {
 				str_code_to_html("," JSONQUOTE("cable") ":");
 				itoa_html((uint8_t)w);
+				str_code_to_html("," JSONQUOTE("cableType") ":");
+				itoa_html(cable_type_code(i));
 			}
 		}
 		str_code_to_html("," JSONQUOTE("mtu") ":\"0x");

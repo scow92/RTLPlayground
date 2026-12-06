@@ -51,7 +51,7 @@ state = {
     "poe_cycle": {},
     "led": {"off": False, "night": None},
     "cabletest": None,
-    # `port <n> cable`: loss in % of solid cable per RJ45 port (100 = solid)
+    # `port <n> cable`: per RJ45 port (loss in % of 24 AWG solid copper, type byte)
     "cable": {},
     "vlans": {
         1: {"active": True, "name": "", "untagged":[3,4,5,6,7,8], "tagged":[], "pvid":[3,4,5,6,7,8]},
@@ -583,10 +583,31 @@ class Handler(SimpleHTTPRequestHandler):
             return (f"LEDs {'off' if led['off'] else 'on'}\n{night}\n"
                     f"Now {'dark' if led['off'] else 'lit'}").encode()
 
-    @staticmethod
-    def _cable_name(loss):
-        return {100: "solid cable", 120: "24 AWG patch cable", 150: "26 AWG patch cable"}.get(
-            loss, f"cable losing {loss}% of solid cable")
+    CABLE_CATS = ["cat5", "cat5e", "cat6", "cat6a", "cat7", "cat8"]
+    CABLE_AWG = [22, 23, 24, 26, 28]
+    CABLE_AWG_LOSS = [79, 89, 100, 126, 159]
+    CABLE_BUILDS = ["solid", "stranded", "cca", "cca-stranded"]
+    CABLE_BUILD_NAMES = ["solid copper", "stranded copper", "solid CCA", "stranded CCA"]
+
+    @classmethod
+    def _cable_type(cls, words):
+        # as rtl837x_cabletest.c works it out: (loss, type byte), None if not a type
+        try:
+            k, g, b = cls.CABLE_CATS.index(words[0]), cls.CABLE_AWG.index(int(words[1])), cls.CABLE_BUILDS.index(words[2])
+        except ValueError:
+            return None
+        loss = cls.CABLE_AWG_LOSS[g]
+        for bit in (1, 2):
+            if b & bit:
+                loss = (loss * 120 + 50) // 100
+        return loss, ((k + 1) << 5) | (g << 2) | b
+
+    @classmethod
+    def _cable_name(cls, loss, code):
+        if not code:
+            return f"cable losing {loss}% of 24 AWG solid copper"
+        cat = ["Cat5", "Cat5e", "Cat6", "Cat6a", "Cat7", "Cat8"][(code >> 5) - 1]
+        return f"{cat} {cls.CABLE_AWG[(code >> 2) & 7]} AWG {cls.CABLE_BUILD_NAMES[code & 3]}"
 
     def _parse_port(self, pieces):
         # the cable test and `port <n> show`; port settings are not simulated
@@ -601,25 +622,35 @@ class Handler(SimpleHTTPRequestHandler):
             # the length the PHY estimates from signal loss (port 3: thin patch cable reads long),
             # corrected for the port's cable type as the firmware does
             raw = {1: 5, 3: 59, 5: 9}.get(port)
-            loss = state["cable"].get(port, 100)
+            loss, code = state["cable"].get(port, (100, 0))
             line = ""
             if raw:
                 line = f"Cable length: about {(raw * 100 + loss // 2) // loss} m, from signal loss"
                 if loss != 100:
-                    line += f" on {self._cable_name(loss)} ({raw} m as solid cable)"
+                    line += f" on {self._cable_name(loss, code)} ({raw} m as 24 AWG solid copper)"
                 line += "\n"
             return (f"Logical Port: {port}\nName: \nLink speed: {link}\n"
                     f"AN enabled, advertising: {ours}\nLink Partner advertises: {theirs}\n" + line).encode()
-        if len(pieces) in (3, 4) and pieces[2] == "cable":
+        if len(pieces) >= 3 and pieces[2] == "cable":
             port = int(pieces[1])
-            if len(pieces) == 4:
-                loss = {"solid": 100, "patch24": 120, "patch26": 150}.get(pieces[3])
-                if loss is None and pieces[3].isdigit():
-                    loss = int(pieces[3])
-                if loss is None or not 100 <= loss <= 250:
-                    return b"port <port> cable [solid|patch24|patch26|<100-250>]\n"
-                state["cable"][port] = loss
-            return f"Logical Port: {port}\nCable type: {self._cable_name(state['cable'].get(port, 100))}\n".encode()
+            usage = b"port <port> cable [none|<category> <awg> <conductor>|<50-250>]\n"
+            if len(pieces) == 6:
+                set_to = self._cable_type(pieces[3:])
+                if set_to is None:
+                    return usage
+                state["cable"][port] = set_to
+            elif len(pieces) == 4 and pieces[3] == "none":
+                state["cable"].pop(port, None)
+            elif len(pieces) == 4 and pieces[3].isdigit() and 50 <= int(pieces[3]) <= 250:
+                state["cable"][port] = (int(pieces[3]), 0)
+            elif len(pieces) != 3:
+                return usage
+            loss, code = state["cable"].get(port, (100, 0))
+            if port not in state["cable"]:
+                kind = "not set, counted as 24 AWG solid copper"
+            else:
+                kind = self._cable_name(loss, code) + (f", {loss}% of the loss of 24 AWG solid copper" if code else "")
+            return f"Logical Port: {port}\nCable type: {kind}\n".encode()
         if len(pieces) >= 3 and pieces[2] == "cabletest":
             port = int(pieces[1])
             if len(pieces) == 3:
@@ -760,7 +791,7 @@ class Handler(SimpleHTTPRequestHandler):
                     item["adv"] = [ "10M-HD", "10M-FD" ]
                 else:
                     item["adv"] = [ "100M-HD" ]
-                item["cable"] = state["cable"].get(i, 100)
+                item["cable"], item["cableType"] = state["cable"].get(i, (100, 0))
 
             ports.append(item)
 
