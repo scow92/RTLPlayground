@@ -1352,20 +1352,41 @@ function ctDist(m, ok) {
     return isNaN(m) ? "—" : (ok ? "≈ " : "") + m.toFixed(1) + " m";
 }
 
-/* The port's own distance: the nearest fault, or with every pair good the
- * longest far end read, as the shorter ones are often joints on the way.
- * [metres, good] */
+/* The port's own distance: the nearest fault, or with every pair good where
+ * most pairs agree. A good pair has no fault to measure to and now and then
+ * reads far off (84 m on a 6 m cable), so the largest group of pairs within
+ * the pair allowance of each other counts, the longest of it, as the shorter
+ * reads are often joints on the way; a tie goes to the longer group, and
+ * no two pairs agreeing gives NaN. [metres, good] */
 function ctNearest(r) {
     var d = NaN,
-        far = NaN;
+        ok = [];
     ["A", "B", "C", "D"].forEach(function(p) {
         var x = r.pairs[p];
         if (!x || isNaN(x.m)) return;
         if (x.key !== "ct_ok") {
             if (!(d <= x.m)) d = x.m;
-        } else if (!(far >= x.m)) far = x.m;
+        } else ok.push(x.m);
     });
-    return isNaN(d) ? [far, true] : [d, false];
+    return isNaN(d) ? [ctAgree(ok), true] : [d, false];
+}
+
+/* The longest of the largest group of distances within the pair allowance of
+ * each other, at least two; NaN when no two agree */
+function ctAgree(v) {
+    var best = 0,
+        far = NaN,
+        i, j;
+    v = v.slice().sort(function(a, b) {
+        return a - b;
+    });
+    for (i = 0; i < v.length; i++)
+        for (j = i + 1; j < v.length && ctSamePlace(v[i], v[j]); j++)
+            if (j - i + 1 > best || (j - i + 1 === best && v[j] > far)) {
+                best = j - i + 1;
+                far = v[j];
+            }
+    return far;
 }
 
 /* A pair's result in its badge: short enough for the column, in full on hover */

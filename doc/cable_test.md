@@ -128,7 +128,11 @@ the link check's figures under Link check: the faster speed both ends support,
 only when the link came up slower (its own speed is in the Link column), the
 cable length from signal loss when there is one, and receive errors in the last
 10 s and since the switch started. With every pair good, the port's Distance is
-the longest pair's, marked ≈. A pair's result is shortened to fit its column
+where most pairs agree, marked ≈: the largest group of pairs within the pair
+allowance of each other, the longest of it; a tie goes to the longer group, and
+it is — when no two pairs agree. A good pair now and then reads far off: a 6 m
+cable read 3.8, 84.2, 6.3 and 3.3 m, which gives 3.8 m, where the longest pair
+would give 84 m. A pair's result is shortened to fit its column
 (Cross short, Mismatch), in full on hover.
 
 A result pill that is not OK and has something to explain is marked ⓘ;
