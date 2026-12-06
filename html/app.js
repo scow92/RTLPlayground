@@ -1115,9 +1115,74 @@ function ctDetail(p) {
         }
         tr.cells[CT_COL.dist].textContent = x ? ctDist(x.m) : "";
     });
-    var note = $("ct-note" + p.port).cells[CT_COL.cable];
-    note.textContent = r.pairs && ctPoeLike(r) ? t("ct_poe_note") : "";
-    return !!note.textContent;
+    var box = $("ct-note" + p.port).cells[1],
+        msgs = ctMessages(r, l);
+    box.textContent = "";
+    msgs.forEach(function(m) {
+        box.appendChild(h("div", {
+            class: "ct-msg"
+        }, [h("span", {
+            class: "badge-text " + m[0],
+            text: "● "
+        }), document.createTextNode(m[1])]));
+    });
+    return msgs.length > 0;
+}
+
+/* Pairs with the same result, for one message: [{key, pairs: "C, D", d: "8.0–8.1 m"}] */
+function ctGroups(r, skip) {
+    var groups = [];
+    ["A", "B", "C", "D"].forEach(function(p) {
+        var x = r.pairs[p];
+        if (!x || x.key === "ct_ok" || skip(p)) return;
+        var g = groups.filter(function(g) {
+            return g.key === x.key;
+        })[0];
+        if (!g) groups.push(g = {
+            key: x.key,
+            p: [],
+            m: []
+        });
+        g.p.push(p);
+        if (!isNaN(x.m)) g.m.push(x.m);
+    });
+    return groups.map(function(g) {
+        var lo = Math.min.apply(null, g.m),
+            hi = Math.max.apply(null, g.m);
+        return {
+            key: g.key,
+            pairs: g.p.join(", "),
+            d: !g.m.length ? "—" : (lo === hi ? lo.toFixed(1) : lo.toFixed(1) + "–" + hi.toFixed(1)) + " m"
+        };
+    });
+}
+
+/* What the results mean, one [class, text] per finding: cable faults, the
+ * PoE pattern, then the link check. */
+function ctMessages(r, l) {
+    var out = [],
+        poe = r.pairs ? ctPoeLike(r) : false;
+    if (r.pairs) {
+        ctGroups(r, function(p) {
+            return poe && (p === "C" || p === "D");
+        }).forEach(function(g) {
+            out.push([g.key === "ct_unknown" ? "" : "bad", t("ct_m_" + g.key.slice(3), {
+                p: g.pairs,
+                d: g.d
+            })]);
+        });
+        if (poe) out.push(["warn", t("ct_poe_note")]);
+    }
+    var k = l && l.kv;
+    if (k && k.link && k.best > k.link) out.push(["warn", t("lc_m_slower", {
+        l: lcLabel(k.link),
+        b: lcLabel(k.best)
+    })]);
+    if (k && k.rise > 0) out.push(["bad", t("lc_m_errors", {
+        n: k.rise,
+        s: LC_SAMPLE_MS / 1000
+    })]);
+    return out;
 }
 
 function ctRow(p) {
@@ -1198,14 +1263,15 @@ function ctRows() {
             for (n = 0; n < C.n; n++) s.insertCell();
             s.cells[C.dist].className = "num";
         });
+        // messages: one place under every port, from its left edge
         var nr = tb.insertRow();
         nr.id = "ct-note" + p.port;
-        nr.className = "ct-sub";
+        nr.className = "ct-sub ct-msgs";
         nr.style.display = "none";
-        for (n = 0; n < C.cable; n++) nr.insertCell();
+        nr.insertCell();
         var nc = nr.insertCell();
-        nc.colSpan = C.n - C.cable;
-        nc.className = "small ct-wrap";
+        nc.colSpan = C.n - 1;
+        nc.className = "ct-wrap";
     });
     S.ports.forEach(ctRow);
     $("ct-all").disabled = ctBusy;

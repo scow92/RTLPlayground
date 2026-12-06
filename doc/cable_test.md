@@ -33,7 +33,10 @@ the distance to the nearest fault and the date and time of the test. Clicking a
 port opens four detail lines in the same columns: one per pair under Cable test
 and Distance, and the link check's figures under Link check (link speed, the
 fastest speed both ends support, receive errors in the last 10 s and since the
-switch started), with a note under them where one applies.
+switch started). Under them, from the left edge, one line per finding says
+what it means: each fault (pairs with the same result share a line), the PoE
+pattern described below, a link slower than both ends support, and receive
+errors in the last 10 s. Red marks a fault, amber a warning.
 
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
