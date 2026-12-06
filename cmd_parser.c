@@ -120,6 +120,8 @@ inline uint8_t isnumber(uint8_t l)
 	return (l <= ('9'-'0'));
 }
 
+static void parse_cable_type(void);
+
 uint8_t cmd_compare(uint8_t start, __code const uint8_t * cmd)
 {
 	if (cmd_words_len == 0 || start > (cmd_words_len - 1)) {
@@ -921,6 +923,7 @@ void parse_port(void)
 					 "\nport <port> [10m|100m|1g|2g5|duplex] [half|full]" \
 					 "\nport <port> lldp [block|permit]" \
 					 "\nport <port> cabletest [show]" \
+					 "\nport <port> cable [solid|patch24|patch26|<100-250>]" \
 					 "\nport <port> name [custom port name]\n");
 		return;
 	}
@@ -953,6 +956,8 @@ void parse_port(void)
 		print_string("\nName set to: \"");
 		print_string_x(port_names[phy_settings.port]);
 		print_string("\"\n");
+	} else if (cmd_compare(2, "cable")) {
+		parse_cable_type();
 	} else if (cmd_compare(2, "lldp")) {
 		if (cmd_compare(3, "block")){
 			if (lldp_enabled)
@@ -1362,6 +1367,44 @@ void parse_sdsset(void)
 err:
 	cmd_error("sdsset <sds-id> <hex:page> <hex:reg> <hex:val>\n");
 	return;
+}
+
+
+/* `port <n> cable [solid|patch24|patch26|<100-250>]`: the cable's loss in %
+ * of solid cable, which the length from signal loss is corrected for. */
+static void parse_cable_type(void)
+{
+	__xdata uint8_t loss;
+	__xdata uint8_t n;
+
+	if (cmd_words_len == 3) {
+		cable_type_show(phy_settings.port);
+		return;
+	}
+	if (cmd_words_len != 4)
+		goto err;
+	if (cmd_compare(3, "solid")) {
+		loss = CABLE_SOLID;
+	} else if (cmd_compare(3, "patch24")) {
+		loss = CABLE_PATCH24;
+	} else if (cmd_compare(3, "patch26")) {
+		loss = CABLE_PATCH26;
+	} else {
+		n = atoi_byte(cmd_words_b[3]);
+		if (!n || cmd_buffer[cmd_words_b[3] + n] > ' ')
+			goto err;
+		loss = atoi_results_u8;
+	}
+	switch (cable_type_set(phy_settings.port, loss)) {
+	case CABLE_TYPE_OK:
+		cable_type_show(phy_settings.port);
+		return;
+	case CABLE_TYPE_NO_PHY:
+		cmd_error("No cable length on this PHY\n");
+		return;
+	}
+err:
+	cmd_error("port <port> cable [solid|patch24|patch26|<100-250>]\n");
 }
 
 

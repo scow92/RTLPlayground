@@ -51,6 +51,8 @@ state = {
     "poe_cycle": {},
     "led": {"off": False, "night": None},
     "cabletest": None,
+    # `port <n> cable`: loss in % of solid cable per RJ45 port (100 = solid)
+    "cable": {},
     "vlans": {
         1: {"active": True, "name": "", "untagged":[3,4,5,6,7,8], "tagged":[], "pvid":[3,4,5,6,7,8]},
         64: {"active": True, "name": "sixtyFour", "untagged": [1], "tagged": [2], "pvid":[1]}
@@ -581,6 +583,11 @@ class Handler(SimpleHTTPRequestHandler):
             return (f"LEDs {'off' if led['off'] else 'on'}\n{night}\n"
                     f"Now {'dark' if led['off'] else 'lit'}").encode()
 
+    @staticmethod
+    def _cable_name(loss):
+        return {100: "solid cable", 120: "24 AWG patch cable", 150: "26 AWG patch cable"}.get(
+            loss, f"cable losing {loss}% of solid cable")
+
     def _parse_port(self, pieces):
         # the cable test and `port <n> show`; port settings are not simulated
         if len(pieces) == 3 and pieces[2] == "show":
@@ -591,11 +598,28 @@ class Handler(SimpleHTTPRequestHandler):
                 3: ("100M full duplex", "10Base-Half 10Base-Full 100Base-Half 100Base-Full 1000Base-Full"),
                 5: ("100M full duplex", "10Base-Half 10Base-Full 100Base-Half 100Base-Full"),
             }.get(port, ("Down", ""))
-            # the length the PHY estimates from signal loss (port 3: thin patch cable reads long)
-            length = {1: 5, 3: 59, 5: 9}.get(port)
+            # the length the PHY estimates from signal loss (port 3: thin patch cable reads long),
+            # corrected for the port's cable type as the firmware does
+            raw = {1: 5, 3: 59, 5: 9}.get(port)
+            loss = state["cable"].get(port, 100)
+            line = ""
+            if raw:
+                line = f"Cable length: about {(raw * 100 + loss // 2) // loss} m, from signal loss"
+                if loss != 100:
+                    line += f" on {self._cable_name(loss)} ({raw} m as solid cable)"
+                line += "\n"
             return (f"Logical Port: {port}\nName: \nLink speed: {link}\n"
-                    f"AN enabled, advertising: {ours}\nLink Partner advertises: {theirs}\n"
-                    + (f"Cable length: about {length} m, from signal loss\n" if length else "")).encode()
+                    f"AN enabled, advertising: {ours}\nLink Partner advertises: {theirs}\n" + line).encode()
+        if len(pieces) in (3, 4) and pieces[2] == "cable":
+            port = int(pieces[1])
+            if len(pieces) == 4:
+                loss = {"solid": 100, "patch24": 120, "patch26": 150}.get(pieces[3])
+                if loss is None and pieces[3].isdigit():
+                    loss = int(pieces[3])
+                if loss is None or not 100 <= loss <= 250:
+                    return b"port <port> cable [solid|patch24|patch26|<100-250>]\n"
+                state["cable"][port] = loss
+            return f"Logical Port: {port}\nCable type: {self._cable_name(state['cable'].get(port, 100))}\n".encode()
         if len(pieces) >= 3 and pieces[2] == "cabletest":
             port = int(pieces[1])
             if len(pieces) == 3:
@@ -736,6 +760,7 @@ class Handler(SimpleHTTPRequestHandler):
                     item["adv"] = [ "10M-HD", "10M-FD" ]
                 else:
                     item["adv"] = [ "100M-HD" ]
+                item["cable"] = state["cable"].get(i, 100)
 
             ports.append(item)
 

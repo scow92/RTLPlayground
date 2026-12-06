@@ -66,6 +66,8 @@ __xdata uint8_t ct_flags;
 __xdata uint16_t ct_bmcr;
 __xdata uint8_t ct_result[4];
 __xdata uint16_t ct_len[4];
+/* Per port: the cable's loss in % of solid cable, 0 = solid (the default). */
+__xdata uint8_t cable_loss[9];
 
 void rtl_phy_cable_test_start(uint8_t port) __banked
 {
@@ -184,15 +186,73 @@ uint8_t cable_link_length(uint8_t port) __banked
 	return 0;
 }
 
+uint8_t cable_type_set(uint8_t port, uint8_t loss) __banked
+{
+	__xdata uint8_t p = port;
+	__xdata uint8_t l = loss;
+
+	if (!ct_phy_ok(p))
+		return CABLE_TYPE_NO_PHY;
+	if (l < CABLE_LOSS_MIN || l > CABLE_LOSS_MAX)
+		return CABLE_TYPE_BAD;
+	cable_loss[p] = l == CABLE_SOLID ? 0 : l;
+	return CABLE_TYPE_OK;
+}
+
+uint8_t cable_type_get(uint8_t port) __banked
+{
+	__xdata uint8_t p = port;
+
+	if (!ct_phy_ok(p))
+		return 0;
+	return cable_loss[p] ? cable_loss[p] : CABLE_SOLID;
+}
+
+static void cable_type_name(uint8_t loss)
+{
+	switch (loss) {
+	case CABLE_SOLID:
+		print_string("solid cable");
+		break;
+	case CABLE_PATCH24:
+		print_string("24 AWG patch cable");
+		break;
+	case CABLE_PATCH26:
+		print_string("26 AWG patch cable");
+		break;
+	default:
+		print_string("cable losing ");
+		itoa_short(loss);
+		print_string("% of solid cable");
+	}
+}
+
+void cable_type_show(uint8_t port) __banked
+{
+	print_string("Cable type: ");
+	cable_type_name(cable_type_get(port));
+	write_char('\n');
+}
+
 void cable_length_show(uint8_t port) __banked
 {
-	__xdata uint8_t m = cable_link_length(port);
+	__xdata uint8_t raw = cable_link_length(port);
+	__xdata uint8_t loss;
 
-	if (!m)
+	if (!raw)
 		return;
+	loss = cable_type_get(port);
 	print_string("Cable length: about ");
-	itoa_short(m);
-	print_string(" m, from signal loss\n");
+	itoa_short(((uint16_t)raw * 100 + loss / 2) / loss);
+	print_string(" m, from signal loss");
+	if (loss != CABLE_SOLID) {
+		print_string(" on ");
+		cable_type_name(loss);
+		print_string(" (");
+		itoa_short(raw);
+		print_string(" m as solid cable)");
+	}
+	write_char('\n');
 }
 
 void cabletest_run(void) __banked

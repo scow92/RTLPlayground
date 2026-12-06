@@ -48,6 +48,25 @@ cabling standards allow 1.2 to 1.5 times the loss of solid cable) read 21 m and
 59 m at 100M, where the cable test's echoes put their ends at 15.5 m and 40.4 m.
 Copper-clad aluminium reads long in the same way.
 
+### Cable type
+```
+port <n> cable [solid|patch24|patch26|<100-250>]
+```
+sets how much signal the port's cable loses, as a percentage of solid cable,
+and the length is divided by it: `solid` 100 (the default), `patch24` 120 and
+`patch26` 150, the factors the cabling standards (TIA-568) allow patch cords of
+24 AWG and 26 AWG stranded wire, or a measured percentage. With a type set,
+`port <n> show` gives both figures:
+```
+Cable length: about 39 m, from signal loss on 26 AWG patch cable (59 m as solid cable)
+```
+`port <n> cable` alone prints the setting (`Cable type: 26 AWG patch cable`). It
+is refused on a port without the length from signal loss. The setting is part
+of the startup configuration once saved; `solid` removes the line. The two
+patch-cable readings above, corrected as 26 AWG, give 14 m and 39 m against
+15.5 m and 40.4 m from the cable test. The cable test's own distances are not
+changed: they come from the time an echo takes, not from the loss.
+
 ## Web UI
 The Ports tab has a Cable diagnostics table with one row per RJ45 port: its
 name, its link, the result of the link check, the result of the cable test,
@@ -63,8 +82,10 @@ errors in the last 10 s. Red marks a fault, amber a warning.
 Check links interrupts nothing. For each linked port it reads `port <n> show`
 and compares the link speed with the fastest speed both ends advertise; a link
 that came up slower (Slower) usually has a bad pair, and it takes the cable
-length from the same output (shown as ≈ n m; hovering over it explains where it
-comes from). It also reads the receive
+length from the same output (shown as ≈ n m, corrected for the cable type;
+hovering over it explains where it comes from). The cable type is set in the
+Cable column of Port configuration, with Apply, and kept by Save to flash; a
+percentage set on the console shows there as Custom. It also reads the receive
 error counter (`rxB` in `/traffic.json`) twice, 10 s apart, and shows
 Errors +n when it rose.
 

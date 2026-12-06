@@ -189,6 +189,60 @@ static void t_link_length(void)
 	machine_detected.isRTL8373 = 1;
 }
 
+static void t_cable_type(void)
+{
+	printf("[test] the cable type corrects the length from signal loss\n");
+	machine_detected.isRTL8373 = 1;
+	physr = PHYSR_UP_100M;
+	len_100m = 0x053b;	/* 59 m as solid cable */
+
+	CHECK(cable_type_get(2) == CABLE_SOLID, "solid by default");
+	out_reset();
+	cable_length_show(2);
+	CHECK(strcmp(out_buf, "Cable length: about 59 m, from signal loss\n") == 0, "solid: as measured");
+
+	CHECK(cable_type_set(2, CABLE_PATCH26) == CABLE_TYPE_OK, "26 AWG patch cable set");
+	CHECK(cable_type_get(2) == 150, "read back as 150 %");
+	out_reset();
+	cable_length_show(2);
+	CHECK(strcmp(out_buf, "Cable length: about 39 m, from signal loss on 26 AWG patch cable (59 m as solid cable)\n") == 0,
+	      "59 m / 1.5 = 39 m, with the uncorrected figure");
+	out_reset();
+	cable_type_show(2);
+	CHECK(strcmp(out_buf, "Cable type: 26 AWG patch cable\n") == 0, "type shown by name");
+
+	CHECK(cable_type_set(2, CABLE_PATCH24) == CABLE_TYPE_OK, "24 AWG");
+	out_reset();
+	cable_length_show(2);
+	CHECK(strstr(out_buf, "about 49 m, from signal loss on 24 AWG patch cable") != NULL, "59 m / 1.2 = 49 m, rounded");
+
+	CHECK(cable_type_set(2, 145) == CABLE_TYPE_OK, "a custom loss");
+	out_reset();
+	cable_type_show(2);
+	CHECK(strcmp(out_buf, "Cable type: cable losing 145% of solid cable\n") == 0, "custom shown as a percentage");
+	out_reset();
+	cable_length_show(2);
+	CHECK(strstr(out_buf, "about 41 m, from signal loss on cable losing 145% of solid cable") != NULL, "59 m / 1.45 = 41 m");
+
+	CHECK(cable_type_set(2, 99) == CABLE_TYPE_BAD && cable_type_set(2, 251) == CABLE_TYPE_BAD, "out of range refused");
+	CHECK(cable_type_get(2) == 145, "a refused value leaves the setting");
+	CHECK(cable_type_get(3) == CABLE_SOLID, "other ports untouched");
+
+	len_100m = 0x00ff;	/* the most the register holds */
+	CHECK(cable_type_set(2, CABLE_LOSS_MIN) == CABLE_TYPE_OK, "back to solid");
+	CHECK(cable_type_get(2) == CABLE_SOLID, "solid again");
+	cable_type_set(2, CABLE_LOSS_MAX);
+	out_reset();
+	cable_length_show(2);
+	CHECK(strstr(out_buf, "about 102 m,") != NULL, "255 m / 2.5 = 102 m: no overflow");
+	cable_type_set(2, CABLE_SOLID);
+
+	machine_detected.isRTL8373 = 0;
+	CHECK(cable_type_set(0, CABLE_PATCH26) == CABLE_TYPE_NO_PHY, "RTL8372 port 1: refused, no length there");
+	CHECK(cable_type_get(0) == 0, "and reported as having no type");
+	machine_detected.isRTL8373 = 1;
+}
+
 int main(void)
 {
 	printf("== rtl837x_cabletest.c tests ==\n");
@@ -196,6 +250,7 @@ int main(void)
 	t_time();
 	t_busy();
 	t_link_length();
+	t_cable_type();
 	printf("\n%d checks, %d failed\n", tests_run, tests_failed);
 	return tests_failed ? 1 : 0;
 }

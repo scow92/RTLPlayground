@@ -62,6 +62,7 @@ extern __xdata char sfp_module_serial[2][17];
 extern __xdata uint8_t sfp_options[2];
 
 #include "rtl837x_lldp.h"
+#include "rtl837x_cabletest.h"
 extern __xdata bool lldp_enabled;
 
 
@@ -1047,6 +1048,11 @@ void send_ports(void)
 				json_add_array_string_item(JSONQUOTE("10M-HD"));
 
 			char_to_html(']');
+			w = cable_type_get(i);	/* the port's cable type, 0: no length from signal loss */
+			if (w) {
+				str_code_to_html("," JSONQUOTE("cable") ":");
+				itoa_html((uint8_t)w);
+			}
 		}
 		str_code_to_html("," JSONQUOTE("mtu") ":\"0x");
 		reg_read_m(RTL8373_REG_MAC_L2_PORT_MAX_LEN + ((uint16_t) i << 8));

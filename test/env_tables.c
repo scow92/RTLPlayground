@@ -88,6 +88,8 @@ struct dhcp_state dhcp_state;
 bool     stp_enabled;
 bool lldp_enabled;
 uint16_t lldp_logical_port_status;
+/* rtl837x_cabletest.c: no port has a cable type, so /ports.json leaves it out */
+uint8_t cable_type_get(uint8_t port) { (void)port; return 0; }
 
 
 uip_ipaddr_t uip_hostaddr, uip_draddr, uip_netmask;

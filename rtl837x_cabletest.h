@@ -27,7 +27,28 @@ void cabletest_tick(void) __banked;
  * aluminium) reads long: it is the length of solid cable losing as much.
  */
 uint8_t cable_link_length(uint8_t port) __banked;
-/* `port <n> show`: "Cable length: about <n> m, from signal loss", if known. */
+/* `port <n> show`: "Cable length: about <n> m, from signal loss", if known,
+ * corrected for the port's cable type. */
 void cable_length_show(uint8_t port) __banked;
+
+/*
+ * Cable type (`port <n> cable`): how much signal the port's cable loses, as a
+ * percentage of standard solid cable. The length from signal loss is divided
+ * by it. The cabling standards allow patch cords 1.2 (24 AWG stranded) to 1.5
+ * (26 AWG stranded) times the loss of solid cable.
+ */
+#define CABLE_SOLID		100
+#define CABLE_PATCH24		120
+#define CABLE_PATCH26		150
+#define CABLE_LOSS_MIN		100
+#define CABLE_LOSS_MAX		250
+#define CABLE_TYPE_OK		0
+#define CABLE_TYPE_BAD		1	/* out of range */
+#define CABLE_TYPE_NO_PHY	2	/* a port without the length from signal loss */
+uint8_t cable_type_set(uint8_t port, uint8_t loss) __banked;
+/* The port's cable type (CABLE_SOLID ...), 0 on a port without the length. */
+uint8_t cable_type_get(uint8_t port) __banked;
+/* "Cable type: 26 AWG patch cable" */
+void cable_type_show(uint8_t port) __banked;
 
 #endif

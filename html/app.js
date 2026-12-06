@@ -182,6 +182,7 @@ var CONF_CMDS = [
     /^ingress(\s+\d+[tua])+$/, /^ingress\s+[tua]$/,
     /^port\s+\d+\s+(10m|100m|1g|2g5|5g|10g|auto|on|off)(\s+(half|full))?$/,
     /^port\s+\d+\s+name(\s+\S+)?$/,
+    /^port\s+\d+\s+cable\s+(solid|patch24|patch26|\d{3})$/,
     /^port\s+\d+\s+lldp\s+(permit|block)+$/,
     /^poe\s+port\s+\d+\s+(on|off)$/, /^poe\s+global\s+(on|off)$/,
     /^led\s+(on|off)$/, /^led\s+night\s+(([01]?\d|2[0-3]):[0-5]\d\s+([01]?\d|2[0-3]):[0-5]\d|off)$/,
@@ -810,6 +811,43 @@ var SPEED_MAP = {
     "10M-HD": "10m half"
 };
 
+/* Cable types (`port <n> cable`): the cable's loss in % of solid cable, which
+ * the switch divides its length from signal loss by. */
+var CABLE_TYPES = [
+    [100, "solid", "pt_cab_solid"],
+    [120, "patch24", "pt_cab_p24"],
+    [150, "patch26", "pt_cab_p26"]
+];
+
+function cableSelect(i, loss) {
+    var sel = h("select", {
+        class: "in",
+        id: "pcab" + i,
+        title: t("pt_cab_tip")
+    });
+    CABLE_TYPES.forEach(function(c) {
+        sel.appendChild(h("option", {
+            value: String(c[0]),
+            text: t(c[2])
+        }));
+    });
+    cableValue(sel, loss);
+    return sel;
+}
+
+/* Show the switch's setting, adding a choice for a custom loss set on the console. */
+function cableValue(sel, loss) {
+    var v = String(loss);
+    if (!sel.querySelector('option[value="' + v + '"]'))
+        sel.appendChild(h("option", {
+            value: v,
+            text: t("pt_cab_custom", {
+                n: loss
+            })
+        }));
+    sel.value = v;
+}
+
 function speedLabel(s) {
     if (s === "c_auto") return t("c_auto");
     return s.replace(" full", " " + t("c_full")).replace(" half", " " + t("c_half"));
@@ -846,6 +884,9 @@ function buildPorts() {
         mc.className = "mono";
         mc.textContent = "-";
         tr.insertCell().appendChild(spd);
+        var cc = tr.insertCell();
+        if (p.cable) cc.appendChild(cableSelect(i, p.cable));
+        else cc.textContent = "—";
         var sw = h("label", {
             class: "switch"
         }, [h("input", {
@@ -884,6 +925,8 @@ function portsStatus() {
         var sel = $("pspd" + i),
             v = p.isSFP ? 0 : (p.adv && p.adv.length === 1 ? SPEED_MAP[p.adv[0]] : "auto");
         if (sel && v && document.activeElement !== sel) sel.value = v;
+        var cab = $("pcab" + i);
+        if (cab && p.cable && document.activeElement !== cab) cableValue(cab, p.cable);
         ctRow(p);
     });
 }
@@ -908,6 +951,13 @@ function applyPort(i) {
         if (!p.enabled) cmds.push("port " + p.port + " on");
         cmds.push("sfp " + S.sfpSlot[i] + " " + spd);
     } else cmds.push("port " + p.port + " " + spd);
+    var cab = $("pcab" + i);
+    if (cab && +cab.value !== p.cable) {
+        var ct = CABLE_TYPES.filter(function(c) {
+            return c[0] === +cab.value
+        })[0];
+        cmds.push("port " + p.port + " cable " + (ct ? ct[1] : cab.value));
+    }
     if (mtu && mtu !== S.mtu[i]) {
         if (mtu < 64 || mtu > 16383) {
             toast(t("pt_mtu_err"), "err");
@@ -3750,7 +3800,7 @@ var CONF_OVERWRITE = [
     /^ntp\s+server\b/, /^ntp\s+interval\b/, /^ntp\s+timezone\b/, /^ntp\s+dst\b/,
     /^vlan\s+\d{1,4}\s+mgmt$/, /^vlan\s+\d{1,4}(?!\s+mgmt\b)/,
     /^pvid\s+\d{1,2}\b/,
-    /^port\s+\d{1,2}(?!\s+(name|lldp)\b)/, /^port\s+\d{1,2}\s+name\b/,
+    /^port\s+\d{1,2}(?!\s+(name|lldp|cable)\b)/, /^port\s+\d{1,2}\s+name\b/, /^port\s+\d{1,2}\s+cable\b/,
     /^mirror\b/,
     /^lag\s+\d\b/, /^laghash\s+\d\b/, /^isolate\s+\d{1,2}\b/,
     /^stp\s+(prio|hello|maxage|fwd|txhold|version|pathcost|bpdu)\b/,
@@ -3820,6 +3870,10 @@ function mergeConf(base, texts) {
                 drop(new RegExp("^port " + m[1] + " name( |$)"));
                 return;
             }
+            if ((m = line.match(/^port (\d{1,2}) cable solid$/))) {
+                drop(new RegExp("^port " + m[1] + " cable "));
+                return;
+            }
             if ((m = line.match(/^ingress (.+)$/))) {
                 if (/^[tua]$/.test(m[1])) {
                     drop(/^ingress /);
@@ -3878,7 +3932,8 @@ function mergeConf(base, texts) {
                     var key = line.match(rx)[0];
                     conf = conf.filter(function(item) {
                         return !(item === key || (item.indexOf(key + " ") === 0 &&
-                            !/\smgmt$/.test(item) && item.indexOf(key + " name ") !== 0 && item.indexOf(key + " lldp ") !== 0));
+                            !/\smgmt$/.test(item) && item.indexOf(key + " name ") !== 0 && item.indexOf(key + " lldp ") !== 0 &&
+                            item.indexOf(key + " cable ") !== 0));
                     });
                     break;
                 }
