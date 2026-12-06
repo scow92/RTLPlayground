@@ -14,10 +14,7 @@
 void rtl_phy_cable_test_start(uint8_t port) __banked;
 bool rtl_phy_cable_test_get_status(uint8_t port) __banked;
 
-/* poe_off: switch the port's PoE off for the test (`cabletest poeoff`), so
- * the powered device can neither send during it nor hide behind its power
- * input; the PoE power cycle switches it back on after CT_POE_OFF_S. */
-void cabletest_run(uint8_t poe_off) __banked;
+void cabletest_run(void) __banked;
 void cabletest_show(void) __banked;
 void cabletest_tick(void) __banked;
 

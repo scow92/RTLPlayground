@@ -7,7 +7,6 @@
 #include "phy.h"
 #include "machine.h"
 #include "timer.h"
-#include "poe/poe.h"
 
 #pragma codeseg BANK3
 #pragma constseg BANK3
@@ -41,13 +40,6 @@
 #define CT_IDLE			0
 #define CT_SILENCE		1
 #define CT_RUN			2
-#define CT_UNPOWER		3
-
-/* `cabletest poeoff`: PoE stays off this long, then the PoE cycle switches it
- * back on whatever the test did; the test starts CT_UNPOWER_TICKS after the
- * switch-off, once the device has lost power and stopped sending. */
-#define CT_POE_OFF_S		20
-#define CT_UNPOWER_TICKS	(3 * SYS_TICK_HZ)
 #define CT_POLL_TICKS		(SYS_TICK_HZ / 20)
 #define CT_POLLS		100
 
@@ -60,7 +52,6 @@ static __xdata struct timer ct_timer;
 __xdata uint8_t ct_polls;
 __xdata uint8_t ct_valid;
 __xdata uint8_t ct_have = 0;
-__xdata uint8_t ct_unpowered;	/* the result was taken with PoE off */
 __xdata uint8_t ct_pair;
 __xdata uint8_t ct_flags;
 __xdata uint16_t ct_bmcr;
@@ -114,8 +105,6 @@ static void cabletest_print(void)
 {
 	print_string("Cable test port ");
 	print_phys_port(ct_port);
-	if (ct_unpowered)
-		print_string(", PoE off");
 	if (!ct_valid) {
 		print_string(": timed out\n");
 		return;
@@ -151,16 +140,7 @@ static void cabletest_print(void)
 	}
 }
 
-// Power the PHY down so the device at the far end drops the link and goes quiet.
-static void cabletest_silence(void)
-{
-	// Forcing the speed leaves the link up; only a power-down silences the partner.
-	phy_write(ct_port, PHY_MMD31, PHY_MMD31_FEDCR, BMCR_PDOWN_1G_FULL);
-	timer_set(&ct_timer, SYS_TICK_HZ);
-	ct_state = CT_SILENCE;
-}
-
-void cabletest_run(uint8_t poe_off) __banked
+void cabletest_run(void) __banked
 {
 	if (ct_state) {
 		print_string("Cable test running on port ");
@@ -181,36 +161,14 @@ void cabletest_run(uint8_t poe_off) __banked
 	}
 
 	ct_port = phy_settings.port;
-	ct_unpowered = 0;
-	if (poe_off) {
-#ifdef POE_PRESENT
-		// PoE ports are numbered like the front ports, 1-n.
-		switch (poe_cycle_start(machine.log_to_phys_port[ct_port] - 1, CT_POE_OFF_S)) {
-		case POE_CYCLE_OK:
-			ct_unpowered = 1;
-			break;
-		case POE_CYCLE_OFF:
-			print_string("PoE is off on this port\n");
-			return;
-		default:
-			print_string("No PoE on this port\n");
-			return;
-		}
-#else
-		print_string("No PoE on this port\n");
-		return;
-#endif
-	}
 	phy_read(ct_port, PHY_MMD31, PHY_MMD31_FEDCR);
 	ct_bmcr = SFR_DATA_U16;
+
+	// Forcing the speed leaves the link up; only a power-down silences the partner.
+	phy_write(ct_port, PHY_MMD31, PHY_MMD31_FEDCR, BMCR_PDOWN_1G_FULL);
+	timer_set(&ct_timer, SYS_TICK_HZ);
 	ct_have = 0;
-	if (ct_unpowered) {
-		timer_set(&ct_timer, CT_UNPOWER_TICKS);
-		ct_state = CT_UNPOWER;
-		print_string("Cable test started, PoE off for 20 s\n");
-		return;
-	}
-	cabletest_silence();
+	ct_state = CT_SILENCE;
 	print_string("Cable test started\n");
 }
 
@@ -226,11 +184,6 @@ void cabletest_show(void) __banked
 
 void cabletest_tick(void) __banked
 {
-	if (ct_state == CT_UNPOWER) {
-		if (timer_expired(&ct_timer))
-			cabletest_silence();
-		return;
-	}
 	if (ct_state == CT_SILENCE) {
 		if (!timer_expired(&ct_timer))
 			return;

@@ -75,7 +75,6 @@ $(BUILDDIR)/test_health_idle: test_health_idle.c support.c $(SRCROOT)/cmd_editor
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 
 # rtl837x_cabletest.c and timer.c are compiled UNMODIFIED against a mock PHY.
-$(BUILDDIR)/test_cabletest: CFLAGS += -DMACHINE_POE_CHIP=RTL8238C -I$(SRCROOT)/poe
 $(BUILDDIR)/test_cabletest: test_cabletest.c support.c $(SRCROOT)/cmd_editor.c $(SRCROOT)/timer.c $(SRCROOT)/rtl837x_cabletest.c | $(BUILDDIR)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@ $(LDFLAGS)
 

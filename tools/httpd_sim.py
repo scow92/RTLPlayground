@@ -582,40 +582,47 @@ class Handler(SimpleHTTPRequestHandler):
                     f"Now {'dark' if led['off'] else 'lit'}").encode()
 
     def _parse_port(self, pieces):
-        # only the cable test; port settings are not simulated
+        # the cable test and `port <n> show`; port settings are not simulated
+        if len(pieces) == 3 and pieces[2] == "show":
+            port = int(pieces[1])
+            ours = "10Base-Half 10Base-Full 100Base-Half 100Base-Full 1000Base-Full 2500BaseN-Full"
+            link, theirs = {
+                1: ("2500M full duplex", ours.replace("BaseN", "Base")),
+                3: ("100M full duplex", "10Base-Half 10Base-Full 100Base-Half 100Base-Full 1000Base-Full"),
+                5: ("100M full duplex", "10Base-Half 10Base-Full 100Base-Half 100Base-Full"),
+            }.get(port, ("Down", ""))
+            return (f"Logical Port: {port}\nName: \nLink speed: {link}\n"
+                    f"AN enabled, advertising: {ours}\nLink Partner advertises: {theirs}").encode()
         if len(pieces) >= 3 and pieces[2] == "cabletest":
             port = int(pieces[1])
-            if len(pieces) == 3 or pieces[3] == "poeoff":
-                poe_off = len(pieces) == 4
+            if len(pieces) == 3:
                 powered = any(p["port"] == port and p["on"] for p in self._api_poe())
-                if poe_off:
-                    if not powered:
-                        return f"Logical Port: {port}\nPoE is off on this port".encode()
-                    self._parse_poe(["poe", "port", str(port), "cycle", "20"])
-                state["cabletest"] = (port, time.time() + (6 if poe_off else 3), powered, poe_off)
-                return (f"Logical Port: {port}\nCable test started" + (", PoE off for 20 s" if poe_off else "")).encode()
+                state["cabletest"] = (port, time.time() + 3, powered)
+                return f"Logical Port: {port}\nCable test started".encode()
             if not state["cabletest"] or state["cabletest"][0] != port:
                 return f"Logical Port: {port}\nNo cable test result".encode()
-            _, until, powered, poe_off = state["cabletest"]
+            _, until, powered = state["cabletest"]
             if time.time() < until:
                 return f"Logical Port: {port}\nCable test running".encode()
-            head = f"Logical Port: {port}\nCable test port {port}" + (", PoE off" if poe_off else "")
+            head = f"Logical Port: {port}\nCable test port {port}"
             if powered:
-                # a 10/100 PoE camera: its spare pairs are joined at its power
-                # input, and while powered it disturbs the reading on pair B
-                b = "ok" if poe_off else "short at 40.7 m"
-                return (f"{head}\nPair A: ok\nPair B: {b}\n"
+                # a 10/100 PoE camera: its spare pairs are joined at its power input
+                return (f"{head}\nPair A: ok\nPair B: ok\n"
                         "Pair C: short at 40.3 m\nPair D: short at 40.4 m").encode()
             if port == 3:
                 # a cable with nothing at the far end
                 return (f"{head}\nPair A: open at 12.5 m\nPair B: open at 12.5 m\n"
                         "Pair C: open at 12.6 m\nPair D: open at 12.5 m").encode()
+            if port == 5:
+                # a non-PoE 10/100 device whose spare pairs read short: a fault
+                return (f"{head}\nPair A: ok\nPair B: ok\n"
+                        "Pair C: short at 8.1 m\nPair D: short at 8.0 m").encode()
             return f"{head}\nPair A: ok\nPair B: ok\nPair C: ok\nPair D: ok".encode()
 
     def _api_poe(self):
         # the shape send_poe() writes: volts and milliamps as integers
         self._poe_cycle_due()
-        drawn = {1: (4, 52, 145), 2: (4, 52, 178)}
+        drawn = {1: (4, 52, 145), 3: (2, 52, 98)}
         result = []
         for port, admin in sorted(state["poe_admin"].items()):
             cls, volt, ma = drawn.get(port, (0, 0, 0))
@@ -739,7 +746,8 @@ class Handler(SimpleHTTPRequestHandler):
                 tx_g[n] += rate * elapsed
                 rx_g[n] += rate * elapsed
                 tx_b[n] += rate * elapsed // 10_000_000
-                rx_b[n] += rate * elapsed // 10_000_000
+                if i == 5:
+                    rx_b[n] += 3 * elapsed  # a port with a marginal cable
             item = {
                 "port": i,
                 "name": "",

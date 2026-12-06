@@ -43,17 +43,23 @@ var LANG = {
         sy_led_lit: "The LEDs are on now",
         sy_led_notime: "Night hours wait for the time from NTP",
         sy_led_err: "Enter two different times",
-        ct_title: "Cable test",
         ct_test: "Test",
-        ct_test_off: "Test with PoE off",
         ct_all: "Test all ports",
         ct_all_t: "Test every port?",
         ct_all_q: "Each enabled port is tested in turn, and its link goes down for a few seconds while it is; PoE stays on.",
         ct_when: "Tested",
         ct_kept: "Earlier",
-        ct_poeoff: "PoE off",
-        ct_joined: "Joined (PoE)",
-        ct_note: "Checks each wire pair of an RJ45 cable for an open or a short and estimates the distance to it. The link goes down for a few seconds during the test; PoE stays on.",
+        ct_title: "Cable diagnostics",
+        lc_run: "Check links",
+        lc_col: "Link check",
+        lc_running: "Checking…",
+        lc_errors: "Errors +{n}",
+        lc_in: "in {s} s",
+        lc_slow: "Slower",
+        lc_possible: "{s} possible",
+        lc_old: "{n} errors since start",
+        ct_poe_note: "Amber: on a port that powered a 10/100 device, pairs C and D read short at the same distance. Such a device usually joins these pairs at its power input, which reads like this. It is a fault if the cable is longer than that distance or the device does not take PoE over these pairs.",
+        ct_note: "Check links reads each link's speed, the fastest speed both ends support, and receive errors over 10 s, without interrupting anything. Test measures each wire pair for an open or a short and the distance to it; the link goes down for a few seconds, PoE stays on.",
         ct_q_t: "Cable test on port {p}",
         ct_q: "The link on this port goes down for a few seconds while the cable is measured. PoE stays on.",
         ct_running: "Testing…",
@@ -67,11 +73,6 @@ var LANG = {
         ct_cross: "Short to another pair",
         ct_mismatch: "Impedance mismatch",
         ct_unknown: "Unknown",
-        ct_joined_note: "Pairs C and D are joined at the device: a 10/100 PoE device takes power over them, so this is normal and the distance is the cable length.",
-        ct_running_off: "PoE off, testing…",
-        ct_nopoe: "No PoE power on this port",
-        ct_poeoff_t: "Test port {p} again with PoE off?",
-        ct_poeoff_q: "Pair {pairs} shows a fault, but a powered device can disturb the test. Testing again with PoE off shows whether it is real. The device on port {p} loses power for 20 s and restarts.",
         poe_all_off_q: "Every device powered by this switch loses its power.",
         poe_admin: "Enabled",
         poe_on: "Powered",
@@ -515,17 +516,23 @@ var LANG = {
         sy_led_lit: "現在 LED は点灯中",
         sy_led_notime: "夜間設定は NTP の時刻待ちです",
         sy_led_err: "異なる 2 つの時刻を入力してください",
-        ct_title: "ケーブルテスト",
         ct_test: "テスト",
-        ct_test_off: "PoE オフでテスト",
         ct_all: "全ポートをテスト",
         ct_all_t: "全ポートをテストしますか?",
         ct_all_q: "有効な各ポートを順にテストします。テスト中はそのポートのリンクが数秒切れます。PoE は止まりません。",
         ct_when: "テスト時刻",
         ct_kept: "以前",
-        ct_poeoff: "PoE オフ",
-        ct_joined: "結線 (PoE)",
-        ct_note: "RJ45 ケーブルの各ペアの断線・短絡を調べ、その位置までの距離を推定します。テスト中は数秒間リンクが切れます。PoE は止まりません。",
+        ct_title: "ケーブル診断",
+        lc_run: "リンクを確認",
+        lc_col: "リンク確認",
+        lc_running: "確認中…",
+        lc_errors: "エラー +{n}",
+        lc_in: "{s} 秒間",
+        lc_slow: "低速",
+        lc_possible: "{s} 可能",
+        lc_old: "起動後 {n} 件のエラー",
+        ct_poe_note: "黄色: 10/100 機器に給電していたポートで、ペア C と D が同じ距離で短絡と表示されています。こうした機器は通常、電源入力でこれらのペアを結線しているため、このように表示されます。ケーブルがこの距離より長い場合や、機器がこれらのペアから PoE を受けていない場合は故障です。",
+        ct_note: "リンクを確認は、各リンクの速度、両端が対応する最大速度、10 秒間の受信エラーを、何も中断せずに読み取ります。テストは各ペアの断線・短絡とその位置までの距離を測定します。テスト中は数秒間リンクが切れます。PoE は止まりません。",
         ct_q_t: "ポート {p} のケーブルテスト",
         ct_q: "ケーブルの測定中、このポートのリンクが数秒間切れます。PoE は止まりません。",
         ct_running: "テスト中…",
@@ -539,11 +546,6 @@ var LANG = {
         ct_cross: "他のペアと短絡",
         ct_mismatch: "インピーダンス不整合",
         ct_unknown: "不明",
-        ct_joined_note: "ペア C と D は機器側で結線されています。10/100 の PoE 機器はこのペアから給電を受けるため正常で、距離はケーブル長です。",
-        ct_running_off: "PoE オフでテスト中…",
-        ct_nopoe: "このポートには PoE 給電がありません",
-        ct_poeoff_t: "PoE をオフにしてポート {p} を再テストしますか?",
-        ct_poeoff_q: "ペア {pairs} に異常が出ていますが、給電中の機器がテストを乱すことがあります。PoE オフで再テストすると本当の異常か分かります。ポート {p} の機器は 20 秒間電源が切れ、再起動します。",
         poe_all_off_q: "このスイッチから給電されているすべての機器の電源が切れます。",
         poe_admin: "有効",
         poe_on: "給電中",
@@ -888,17 +890,23 @@ var LANG = {
         sy_led_lit: "LED 当前已开启",
         sy_led_notime: "夜间时段正在等待 NTP 时间",
         sy_led_err: "请输入两个不同的时间",
-        ct_title: "线缆测试",
         ct_test: "测试",
-        ct_test_off: "关闭 PoE 测试",
         ct_all: "测试所有端口",
         ct_all_t: "测试所有端口？",
         ct_all_q: "依次测试每个已启用的端口，测试期间该端口链路会断开几秒；PoE 保持供电。",
         ct_when: "测试时间",
         ct_kept: "之前",
-        ct_poeoff: "PoE 关闭",
-        ct_joined: "相连 (PoE)",
-        ct_note: "检查 RJ45 线缆每个线对是否断路或短路，并估算到故障点的距离。测试期间链路会断开几秒；PoE 保持供电。",
+        ct_title: "线缆诊断",
+        lc_run: "检查链路",
+        lc_col: "链路检查",
+        lc_running: "检查中…",
+        lc_errors: "错误 +{n}",
+        lc_in: "{s} 秒内",
+        lc_slow: "降速",
+        lc_possible: "可达 {s}",
+        lc_old: "启动以来 {n} 个错误",
+        ct_poe_note: "琥珀色：在曾为 10/100 设备供电的端口上，线对 C 和 D 在相同距离处显示短路。此类设备通常在电源输入端将这两对线相连，因此会这样显示。如果线缆比该距离更长，或设备并非通过这两对线取电，则属于故障。",
+        ct_note: "检查链路会读取每条链路的速率、两端都支持的最高速率以及 10 秒内的接收错误，不会中断任何连接。测试会检测每个线对是否断路或短路及其距离；测试期间链路会断开几秒，PoE 保持供电。",
         ct_q_t: "端口 {p} 的线缆测试",
         ct_q: "测量线缆期间该端口链路会断开几秒。PoE 保持供电。",
         ct_running: "测试中…",
@@ -912,11 +920,6 @@ var LANG = {
         ct_cross: "与其他线对短路",
         ct_mismatch: "阻抗不匹配",
         ct_unknown: "未知",
-        ct_joined_note: "线对 C 和 D 在设备端相连：10/100 PoE 设备通过它们取电，这是正常的，距离即线缆长度。",
-        ct_running_off: "PoE 已关闭，正在测试…",
-        ct_nopoe: "此端口没有 PoE 供电",
-        ct_poeoff_t: "关闭 PoE 后重新测试端口 {p}？",
-        ct_poeoff_q: "线对 {pairs} 显示故障，但正在供电的设备可能干扰测试。关闭 PoE 再测一次可确认故障是否真实。端口 {p} 上的设备将断电 20 秒并重启。",
         poe_all_off_q: "此交换机供电的所有设备都将断电。",
         poe_admin: "启用",
         poe_on: "供电中",
@@ -1335,17 +1338,23 @@ var LANG = {
         sy_led_lit: "Los LED están encendidos ahora",
         sy_led_notime: "El horario nocturno espera la hora de NTP",
         sy_led_err: "Introduce dos horas distintas",
-        ct_title: "Prueba de cable",
         ct_test: "Probar",
-        ct_test_off: "Probar con PoE apagado",
         ct_all: "Probar todos los puertos",
         ct_all_t: "¿Probar todos los puertos?",
         ct_all_q: "Cada puerto activo se prueba por turnos y su enlace cae unos segundos mientras tanto; PoE sigue encendido.",
         ct_when: "Probado",
         ct_kept: "Antes",
-        ct_poeoff: "PoE apagado",
-        ct_joined: "Unidos (PoE)",
-        ct_note: "Comprueba cada par de un cable RJ45 en busca de un corte o un cortocircuito y estima la distancia hasta él. El enlace cae unos segundos durante la prueba; PoE sigue encendido.",
+        ct_title: "Diagnóstico de cable",
+        lc_run: "Comprobar enlaces",
+        lc_col: "Enlace",
+        lc_running: "Comprobando…",
+        lc_errors: "Errores +{n}",
+        lc_in: "en {s} s",
+        lc_slow: "Más lento",
+        lc_possible: "{s} posible",
+        lc_old: "{n} errores desde el arranque",
+        ct_poe_note: "Ámbar: en un puerto que alimentaba un equipo 10/100, los pares C y D marcan cortocircuito a la misma distancia. Un equipo así suele unir estos pares en su entrada de alimentación, lo que se lee de este modo. Es un fallo si el cable es más largo que esa distancia o si el equipo no recibe PoE por estos pares.",
+        ct_note: "Comprobar enlaces lee la velocidad de cada enlace, la mayor velocidad que admiten ambos extremos y los errores de recepción durante 10 s, sin interrumpir nada. Probar mide cada par en busca de un corte o un cortocircuito y la distancia hasta él; el enlace cae unos segundos, PoE sigue encendido.",
         ct_q_t: "Prueba de cable en el puerto {p}",
         ct_q: "El enlace de este puerto cae unos segundos mientras se mide el cable. PoE sigue encendido.",
         ct_running: "Probando…",
@@ -1359,11 +1368,6 @@ var LANG = {
         ct_cross: "Cortocircuito con otro par",
         ct_mismatch: "Impedancia incorrecta",
         ct_unknown: "Desconocido",
-        ct_joined_note: "Los pares C y D están unidos en el equipo: un equipo PoE 10/100 recibe la alimentación por ellos, así que es normal y la distancia es la longitud del cable.",
-        ct_running_off: "PoE apagado, probando…",
-        ct_nopoe: "Sin alimentación PoE en este puerto",
-        ct_poeoff_t: "¿Probar de nuevo el puerto {p} con PoE apagado?",
-        ct_poeoff_q: "El par {pairs} muestra un fallo, pero un equipo alimentado puede alterar la prueba. Probar con PoE apagado muestra si es real. El equipo del puerto {p} se queda sin alimentación 20 s y se reinicia.",
         poe_all_off_q: "Todos los dispositivos alimentados por este switch pierden la alimentación.",
         poe_admin: "Activado",
         poe_on: "Alimentado",
@@ -1788,17 +1792,23 @@ var LANG = {
         sy_led_lit: "Les LED sont allumées",
         sy_led_notime: "Les heures de nuit attendent l'heure NTP",
         sy_led_err: "Saisissez deux heures différentes",
-        ct_title: "Test de câble",
         ct_test: "Tester",
-        ct_test_off: "Tester avec PoE coupé",
         ct_all: "Tester tous les ports",
         ct_all_t: "Tester tous les ports ?",
         ct_all_q: "Chaque port actif est testé à son tour ; son lien tombe quelques secondes pendant le test. Le PoE reste allumé.",
         ct_when: "Testé",
         ct_kept: "Plus tôt",
-        ct_poeoff: "PoE coupé",
-        ct_joined: "Reliées (PoE)",
-        ct_note: "Vérifie chaque paire d'un câble RJ45 (coupure ou court-circuit) et estime la distance jusqu'au défaut. Le lien tombe quelques secondes pendant le test ; le PoE reste actif.",
+        ct_title: "Diagnostic des câbles",
+        lc_run: "Vérifier les liens",
+        lc_col: "Lien",
+        lc_running: "Vérification…",
+        lc_errors: "Erreurs +{n}",
+        lc_in: "en {s} s",
+        lc_slow: "Plus lent",
+        lc_possible: "{s} possible",
+        lc_old: "{n} erreurs depuis le démarrage",
+        ct_poe_note: "Orange : sur un port qui alimentait un appareil 10/100, les paires C et D sont en court-circuit à la même distance. Un tel appareil relie généralement ces paires à son entrée d'alimentation, ce qui se lit ainsi. C'est un défaut si le câble est plus long que cette distance ou si l'appareil n'est pas alimenté par ces paires.",
+        ct_note: "Vérifier les liens lit la vitesse de chaque lien, la vitesse maximale prise en charge des deux côtés et les erreurs de réception sur 10 s, sans rien interrompre. Tester mesure chaque paire pour une coupure ou un court-circuit et la distance jusqu'à celui-ci ; le lien tombe quelques secondes, le PoE reste allumé.",
         ct_q_t: "Test de câble sur le port {p}",
         ct_q: "Le lien de ce port tombe quelques secondes pendant la mesure du câble. Le PoE reste actif.",
         ct_running: "Test en cours…",
@@ -1812,11 +1822,6 @@ var LANG = {
         ct_cross: "Court-circuit avec une autre paire",
         ct_mismatch: "Défaut d'impédance",
         ct_unknown: "Inconnu",
-        ct_joined_note: "Les paires C et D sont reliées dans l'appareil : un appareil PoE 10/100 est alimenté par elles. C'est normal et la distance est la longueur du câble.",
-        ct_running_off: "PoE coupé, test en cours…",
-        ct_nopoe: "Pas d'alimentation PoE sur ce port",
-        ct_poeoff_t: "Retester le port {p} avec le PoE coupé ?",
-        ct_poeoff_q: "La paire {pairs} présente un défaut, mais un appareil alimenté peut perturber le test. Un test avec le PoE coupé montre s'il est réel. L'appareil du port {p} perd l'alimentation pendant 20 s et redémarre.",
         poe_all_off_q: "Tous les appareils alimentés par ce switch perdent leur alimentation.",
         poe_admin: "Activé",
         poe_on: "Alimenté",
@@ -2238,17 +2243,23 @@ var LANG = {
         sy_led_lit: "Die LEDs sind jetzt an",
         sy_led_notime: "Die Nachtzeit wartet auf die Uhrzeit von NTP",
         sy_led_err: "Zwei verschiedene Uhrzeiten eingeben",
-        ct_title: "Kabeltest",
         ct_test: "Testen",
-        ct_test_off: "Mit PoE aus testen",
         ct_all: "Alle Ports testen",
         ct_all_t: "Alle Ports testen?",
         ct_all_q: "Jeder aktive Port wird nacheinander getestet; währenddessen ist sein Link einige Sekunden unterbrochen. PoE bleibt an.",
         ct_when: "Getestet",
         ct_kept: "Früher",
-        ct_poeoff: "PoE aus",
-        ct_joined: "Verbunden (PoE)",
-        ct_note: "Prüft jedes Adernpaar eines RJ45-Kabels auf Unterbrechung oder Kurzschluss und schätzt die Entfernung dorthin. Die Verbindung fällt während des Tests einige Sekunden aus; PoE bleibt an.",
+        ct_title: "Kabeldiagnose",
+        lc_run: "Links prüfen",
+        lc_col: "Link-Prüfung",
+        lc_running: "Prüfe…",
+        lc_errors: "Fehler +{n}",
+        lc_in: "in {s} s",
+        lc_slow: "Langsamer",
+        lc_possible: "{s} möglich",
+        lc_old: "{n} Fehler seit dem Start",
+        ct_poe_note: "Gelb: An einem Port, der ein 10/100-Gerät versorgt hat, zeigen die Paare C und D einen Kurzschluss in gleicher Entfernung. Ein solches Gerät verbindet diese Paare meist an seinem Stromeingang, was so aussieht. Ein Fehler liegt vor, wenn das Kabel länger als diese Entfernung ist oder das Gerät kein PoE über diese Paare bezieht.",
+        ct_note: "Links prüfen liest die Geschwindigkeit jedes Links, die höchste Geschwindigkeit, die beide Seiten können, und Empfangsfehler über 10 s, ohne etwas zu unterbrechen. Testen misst jedes Adernpaar auf Unterbrechung oder Kurzschluss und die Entfernung dorthin; der Link ist einige Sekunden unterbrochen, PoE bleibt an.",
         ct_q_t: "Kabeltest an Port {p}",
         ct_q: "Die Verbindung an diesem Port fällt für einige Sekunden aus, während das Kabel gemessen wird. PoE bleibt an.",
         ct_running: "Test läuft…",
@@ -2262,11 +2273,6 @@ var LANG = {
         ct_cross: "Kurzschluss zu einem anderen Paar",
         ct_mismatch: "Impedanzfehler",
         ct_unknown: "Unbekannt",
-        ct_joined_note: "Die Paare C und D sind am Gerät verbunden: Ein 10/100-PoE-Gerät bezieht darüber Strom. Das ist normal, die Entfernung ist die Kabellänge.",
-        ct_running_off: "PoE aus, Test läuft…",
-        ct_nopoe: "Kein PoE auf diesem Port",
-        ct_poeoff_t: "Port {p} mit PoE aus erneut testen?",
-        ct_poeoff_q: "Paar {pairs} zeigt einen Fehler, aber ein versorgtes Gerät kann den Test stören. Ein Test mit PoE aus zeigt, ob er echt ist. Das Gerät an Port {p} ist 20 s ohne Strom und startet neu.",
         poe_all_off_q: "Alle von diesem Switch versorgten Geräte verlieren ihre Stromversorgung.",
         poe_admin: "Aktiviert",
         poe_on: "Versorgt",
@@ -3596,9 +3602,12 @@ var CT_RESULTS = [
 ];
 
 /* Cable test results by port, kept while the page is open:
- * {pairs: {A: {key, m, dist}, ...}, pd, off, at, err, busy} */
+ * {pairs: {A: {key, m, dist}, ...}, pd, link, at, err, busy} */
 var CT = {},
     ctBusy = false;
+/* Link check results by port: {cls, text, sub, busy} */
+var LC = {},
+    lcBusy = false;
 
 /* `port <n> cabletest show` text -> {A: {key, m, dist}, ...}, null without pairs */
 function ctParse(txt) {
@@ -3621,22 +3630,16 @@ function ctParse(txt) {
     return res;
 }
 
-/* A 10/100 PoE device joins the two wires of each spare pair (C, D) at its
- * power input, as 802.3af/at requires it to take power on either pair set:
- * the test reads that as a short on C and D at the far end of the cable. */
-function ctJoined(res, pd) {
-    var c = res.C,
-        d = res.D;
-    return !!(pd && c && d && c.key === "ct_short" && d.key === "ct_short" &&
-        Math.abs(c.m - d.m) <= 2);
-}
-
-/* Pairs showing a fault that the C/D join does not explain. */
-function ctFaults(r) {
-    var joined = ctJoined(r.pairs, r.pd || r.off);
-    return Object.keys(r.pairs).filter(function(p) {
-        return r.pairs[p].key !== "ct_ok" && !(joined && (p === "C" || p === "D"));
-    });
+/* C and D both short within their pair at the same distance, on a port that
+ * powered a device over a 10 or 100 Mbit link before the test. A 10/100 PoE
+ * device joins the two wires of each spare pair at its power input, which
+ * reads like this; the pairs still show as Short, only amber, with a note,
+ * because a real short reads the same. */
+function ctPoeLike(r) {
+    var c = r.pairs.C,
+        d = r.pairs.D;
+    return !!(r.pd && /^10{1,2}M/.test(r.link || "") && c && d &&
+        c.key === "ct_short" && d.key === "ct_short" && Math.abs(c.m - d.m) <= 2);
 }
 
 /* Whether PoE powers a device on the port; false when it cannot be told. */
@@ -3659,46 +3662,45 @@ function ctRow(p) {
     var tr = $("ct-row" + p.port);
     if (!tr) return;
     var r = CT[p.port] || {},
-        joined = r.pairs ? ctJoined(r.pairs, r.pd || r.off) : false;
+        l = LC[p.port],
+        poe = r.pairs ? ctPoeLike(r) : false;
     tr.cells[1].textContent = p.name || "-";
     tr.cells[2].innerHTML = linkBadge(p);
+    var lc = tr.cells[3];
+    lc.textContent = !l ? "-" : l.busy ? t("lc_running") : "";
+    if (l && !l.busy) {
+        lc.appendChild(h("span", {
+            class: l.cls,
+            text: l.text
+        }));
+        if (l.sub) lc.appendChild(h("span", {
+            class: "small mut",
+            text: " " + l.sub
+        }));
+    }
     ["A", "B", "C", "D"].forEach(function(pair, n) {
-        var c = tr.cells[3 + n];
+        var c = tr.cells[4 + n];
         c.textContent = "";
         var x = r.pairs && r.pairs[pair];
         if (r.busy || !x) {
             c.textContent = r.busy ? "…" : "-";
             return;
         }
-        var key = x.key,
-            cls = key === "ct_ok" ? "badge ok" : key === "ct_unknown" ? "badge" : "badge bad";
-        if (joined && (pair === "C" || pair === "D")) {
-            key = "ct_joined";
-            cls = "badge ok";
-        }
+        var cls = x.key === "ct_ok" ? "badge ok" : x.key === "ct_unknown" ? "badge" : "badge bad";
+        if (poe && (pair === "C" || pair === "D")) cls = "badge warn";
         c.appendChild(h("span", {
             class: cls,
-            text: t(key)
+            text: t(x.key)
         }));
         if (x.dist) c.appendChild(h("span", {
             class: "small mut",
             text: " " + x.dist
         }));
     });
-    var w = tr.cells[7];
-    w.textContent = r.busy ? t(r.busy) : r.err ? r.err : r.at ? ctTime(r.at) : r.pairs ? t("ct_kept") : "";
+    var w = tr.cells[8];
+    w.textContent = r.busy ? t("ct_running") : r.err ? r.err : r.at ? ctTime(r.at) : r.pairs ? t("ct_kept") : "";
     w.className = "small" + (r.err ? "" : " mut");
-    if (r.off && !r.busy) w.appendChild(h("span", {
-        class: "badge warn",
-        text: " " + t("ct_poeoff")
-    }));
-    var b = tr.cells[8];
-    b.querySelector(".ct-run").disabled = ctBusy;
-    var off = b.querySelector(".ct-off");
-    // Testing again with PoE off helps only when a powered device may have
-    // disturbed a pair: the C/D join is copper and shows either way.
-    off.style.display = r.pairs && r.pd && !r.off && !r.busy && ctFaults(r).length ? "" : "none";
-    off.disabled = ctBusy;
+    tr.cells[9].querySelector("button").disabled = ctBusy;
 }
 
 function ctRows() {
@@ -3709,35 +3711,27 @@ function ctRows() {
         var tr = tb.insertRow();
         tr.id = "ct-row" + p.port;
         tr.insertCell().textContent = p.port;
-        for (var n = 0; n < 7; n++) tr.insertCell();
-        tr.insertCell().appendChild(h("div", {
-            class: "row",
-            style: "display:flex;gap:6px;justify-content:flex-end"
-        }, [h("button", {
-            class: "ctl ct-off",
-            text: t("ct_test_off"),
-            onclick: function() {
-                ctAskOff(p.port)
-            }
-        }), h("button", {
-            class: "ctl ct-run",
+        for (var n = 0; n < 8; n++) tr.insertCell();
+        var b = tr.insertCell();
+        b.className = "num";
+        b.appendChild(h("button", {
+            class: "ctl",
             text: t("ct_test"),
             onclick: function() {
                 confirmModal(t("ct_q_t", {
                     p: p.port
                 }), t("ct_q"), function() {
-                    ctRun(p.port, false)
+                    ctRun(p.port)
                 });
             }
-        })]));
+        }));
     });
     S.ports.forEach(ctRow);
     $("ct-all").disabled = ctBusy;
-    var joined = Object.keys(CT).some(function(k) {
-        var r = CT[k];
-        return r.pairs && !r.busy && ctJoined(r.pairs, r.pd || r.off);
-    });
-    $("ct-joined").style.display = joined ? "" : "none";
+    $("lc-run").disabled = lcBusy;
+    $("ct-poe").style.display = Object.keys(CT).some(function(k) {
+        return CT[k].pairs && !CT[k].busy && ctPoeLike(CT[k]);
+    }) ? "" : "none";
 }
 
 function ctPoll(port, until) {
@@ -3762,29 +3756,32 @@ function ctPoll(port, until) {
 }
 
 /* One test; resolves when it is done or failed, never rejects. */
-function ctRun(port, poeOff) {
+function ctRun(port) {
     if (ctBusy) return Promise.resolve();
     ctBusy = true;
+    var p = S.ports.filter(function(x) {
+            return x.port === port;
+        })[0],
+        link = p ? p.link : "";
     CT[port] = {
-        busy: poeOff ? "ct_running_off" : "ct_running"
+        busy: true
     };
     ctRows();
-    return postCmd("port " + port + " cabletest" + (poeOff ? " poeoff" : ""), true).then(function(r) {
-        var txt = r.body || "";
-        if (/Port is off/.test(txt)) throw new Error(t("ct_off"));
-        if (/No cable test on this PHY/.test(txt)) throw new Error(t("ct_nophy"));
-        if (/PoE is off on this port|No PoE on this port/.test(txt)) throw new Error(t("ct_nopoe"));
-        // With PoE off the device loses power for 20 s, the test starts after 3.
-        return ctPoll(port, Date.now() + (poeOff ? 40000 : 20000));
-    }).then(function(txt) {
-        if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
-        var pairs = ctParse(txt);
-        if (!pairs) throw new Error(t("ct_none"));
-        return (poeOff ? Promise.resolve(true) : ctPowered(port)).then(function(pd) {
+    // Whether PoE powers a device is read before the test, while it is linked.
+    return ctPowered(port).then(function(pd) {
+        return postCmd("port " + port + " cabletest", true).then(function(r) {
+            var txt = r.body || "";
+            if (/Port is off/.test(txt)) throw new Error(t("ct_off"));
+            if (/No cable test on this PHY/.test(txt)) throw new Error(t("ct_nophy"));
+            return ctPoll(port, Date.now() + 20000);
+        }).then(function(txt) {
+            if (/timed out/.test(txt)) throw new Error(t("ct_timeout"));
+            var pairs = ctParse(txt);
+            if (!pairs) throw new Error(t("ct_none"));
             CT[port] = {
                 pairs: pairs,
                 pd: pd,
-                off: poeOff,
+                link: link,
                 at: new Date()
             };
         });
@@ -3798,20 +3795,9 @@ function ctRun(port, poeOff) {
     });
 }
 
-function ctAskOff(port) {
-    var r = CT[port];
-    confirmModal(t("ct_poeoff_t", {
-        p: port
-    }), t("ct_poeoff_q", {
-        pairs: r && r.pairs ? ctFaults(r).join(", ") : "-",
-        p: port
-    }), function() {
-        ctRun(port, true)
-    });
-}
-
 /* The switch keeps the result of its last test: put it in its row, e.g. after
- * a test cut the connection this page came through. */
+ * a test cut the connection this page came through. Whether the port was
+ * linked at 10/100 before that test is not known, so its C/D shorts stay red. */
 function ctLast() {
     if (ctBusy || !S.ports) return;
     S.ports.forEach(function(p) {
@@ -3823,18 +3809,143 @@ function ctLast() {
             var txt = r.body || "";
             var pairs = r.ok && /^Cable test port /m.test(txt) && !/timed out/.test(txt) ? ctParse(txt) : null;
             if (!pairs || CT[p.port]) return;
-            return ctPowered(p.port).then(function(pd) {
-                if (CT[p.port]) return;
-                CT[p.port] = {
-                    pairs: pairs,
-                    pd: pd,
-                    off: /^Cable test port \d+, PoE off$/m.test(txt)
-                };
-                ctRows();
-            });
+            CT[p.port] = {
+                pairs: pairs
+            };
+            ctRows();
         }).catch(function() {});
     });
 }
+
+/* Speeds in Mbit/s from `port <n> show`: "Link speed: 100M full duplex",
+ * "advertising: 10Base-Half ... 2500BaseN-Full", "Link Partner advertises: ..." */
+function lcSpeeds(s) {
+    return (s.match(/\d+G?Base/g) || []).map(function(w) {
+        var n = parseInt(w, 10);
+        return /GBase/.test(w) ? n * 1000 : n;
+    });
+}
+
+function lcLink(txt) {
+    var m = txt.match(/Link speed: (\d+)(M|G)/);
+    return m ? parseInt(m[1], 10) * (m[2] === "G" ? 1000 : 1) : 0;
+}
+
+function lcLabel(n) {
+    return n >= 1000 ? n / 1000 + "G" : n + "M";
+}
+
+/* The fastest speed both ends advertise, 0 when it cannot be told: a forced
+ * speed at our end, or a partner that does not autonegotiate. */
+function lcBest(txt) {
+    if (/Forced speed/.test(txt)) return 0;
+    var ours = txt.match(/advertising:(.*)/),
+        theirs = txt.match(/Link Partner advertises:(.*)/);
+    if (!ours || !theirs) return 0;
+    var a = lcSpeeds(ours[1]),
+        b = lcSpeeds(theirs[1]);
+    return a.filter(function(n) {
+        return b.indexOf(n) >= 0;
+    }).reduce(function(x, n) {
+        return Math.max(x, n);
+    }, 0);
+}
+
+function lcErrors() {
+    return getJSON("/traffic.json").then(function(list) {
+        var e = {};
+        list.forEach(function(p) {
+            e[p.port] = parseInt(p.rxB, 16) || 0;
+        });
+        return e;
+    });
+}
+
+var LC_SAMPLE_MS = 10000;
+
+/* Check every linked RJ45 port without touching it: the link speed against the
+ * fastest both ends support (slower means a pair is likely bad), and receive
+ * errors over LC_SAMPLE_MS. */
+function lcRun() {
+    if (lcBusy || !S.ports) return;
+    var ports = S.ports.filter(function(p) {
+        return !p.isSFP && p.enabled && p.link !== "DOWN";
+    });
+    LC = {};
+    ports.forEach(function(p) {
+        LC[p.port] = {
+            busy: true
+        };
+    });
+    lcBusy = true;
+    ctRows();
+    var start = Date.now(),
+        before, show = {};
+    lcErrors().then(function(e) {
+        before = e;
+        return ports.reduce(function(chain, p) {
+            return chain.then(function() {
+                return api("/cmd", {
+                    method: "POST",
+                    body: "port " + p.port + " show"
+                }).then(function(r) {
+                    show[p.port] = r.ok ? r.body || "" : "";
+                });
+            });
+        }, Promise.resolve());
+    }).then(function() {
+        return new Promise(function(res) {
+            setTimeout(res, Math.max(0, start + LC_SAMPLE_MS - Date.now()))
+        });
+    }).then(lcErrors).then(function(after) {
+        ports.forEach(function(p) {
+            var txt = show[p.port] || "",
+                link = lcLink(txt),
+                best = lcBest(txt),
+                total = after[p.port] || 0,
+                rise = total - (before[p.port] || 0);
+            if (rise > 0) LC[p.port] = {
+                cls: "badge bad",
+                text: t("lc_errors", {
+                    n: rise
+                }),
+                sub: t("lc_in", {
+                    s: LC_SAMPLE_MS / 1000
+                })
+            };
+            else if (link && best > link) LC[p.port] = {
+                cls: "badge warn",
+                text: t("lc_slow"),
+                sub: t("lc_possible", {
+                    s: lcLabel(best)
+                })
+            };
+            else if (!txt) LC[p.port] = {
+                cls: "badge",
+                text: t("ct_unknown")
+            };
+            else LC[p.port] = {
+                cls: "badge ok",
+                text: t("ct_ok"),
+                sub: total ? t("lc_old", {
+                    n: total
+                }) : ""
+            };
+        });
+    }).catch(function() {
+        ports.forEach(function(p) {
+            LC[p.port] = {
+                cls: "badge",
+                text: t("ct_unknown")
+            };
+        });
+    }).then(function() {
+        lcBusy = false;
+        ctRows();
+    });
+}
+
+$("lc-run").addEventListener("click", lcRun);
 
 $("ct-all").addEventListener("click", function() {
     confirmModal(t("ct_all_t"), t("ct_all_q"), function() {
@@ -3843,7 +3954,7 @@ $("ct-all").addEventListener("click", function() {
         });
         ports.reduce(function(chain, p) {
             return chain.then(function() {
-                return ctRun(p.port, false)
+                return ctRun(p.port)
             });
         }, Promise.resolve());
     });
