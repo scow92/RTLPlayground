@@ -125,8 +125,9 @@ The cable test finds a cable's far end in two cases: every pair open at the
 same place on a port with no link (shown as Disconnected, grey, not a fault:
 the cable is whole up to there; its Distance is the pairs' average), and the
 C and D pattern of a 10/100 PoE device. When the length from signal loss is
-more than 15% off that far end, usually because the port's cable type is not
-set, the cable type dialog opens by itself once a test or Check links has
+more than 15% off that far end, the popup says so, naming the port's cable
+type when one is set (it is then probably the wrong type). When none is set,
+the cable type dialog also opens by itself once a test or Check links has
 finished (once per disagreement, only when nothing else runs and no other
 dialog is open; Test all ports prompts at the end). It says what disagrees,
 preselects the cable type whose loss comes closest (copper first, CCA only

@@ -935,10 +935,7 @@ function cableDialog(i, hint) {
     show();
     var top = hint ? h("p", {
         class: "small",
-        text: t("cab_hint", {
-            l: lk.len + " m",
-            d: ctDist(hint.far)
-        })
+        text: ctLenOff(p.port, lk, hint) + " " + t("cab_hint")
     }) : null;
     modal(t("cab_title", {
         p: p.port
@@ -1395,6 +1392,31 @@ function ctDetail(p, any) {
     });
 }
 
+/* The port's index in S.ports now: the list is replaced on every refresh,
+ * so a port object kept by a pill or a popup goes stale. */
+function ctIdx(port) {
+    for (var i = 0; i < S.ports.length; i++)
+        if (S.ports[i].port === port) return i;
+    return -1;
+}
+
+/* Whether a cable type or loss is set for the port */
+function cableSet(p) {
+    return !!(p && (p.cableType || (p.cable && p.cable !== 100)));
+}
+
+/* The disagreement in words, naming the cable type when one is set */
+function ctLenOff(port, k, c) {
+    var p = S.ports[ctIdx(port)],
+        a = {
+            l: k.len + " m",
+            d: ctDist(c.far)
+        };
+    if (!cableSet(p)) return t("lc_m_len_off", a);
+    a.c = cableText(p);
+    return t("lc_m_len_off_set", a);
+}
+
 /* Disagreements already prompted for, by port, far end and raw length */
 var CT_ASKED = {};
 
@@ -1405,7 +1427,9 @@ function ctPrompt() {
     setTimeout(function() {
         if (ctBusy || lcBusy || !S.ports || $("mback").classList.contains("show")) return;
         S.ports.some(function(p, i) {
-            var c = ctCalib(CT[p.port] || {}, LC[p.port]);
+            // a cable type already set is the owner's choice: the popup
+            // still says it disagrees, without a prompt
+            var c = !cableSet(p) && ctCalib(CT[p.port] || {}, LC[p.port]);
             if (!c) return false;
             var key = p.port + ":" + c.far.toFixed(1) + ":" + LC[p.port].kv.raw;
             if (CT_ASKED[key]) return false;
@@ -1423,7 +1447,7 @@ function ctPopup(p) {
         l = LC[p.port],
         c = ctCalib(r, l),
         body = h("div");
-    ctMessages(r, l).forEach(function(m) {
+    ctMessages(r, l, p.port).forEach(function(m) {
         body.appendChild(h("p", {
             class: "ct-msg"
         }, [h("span", {
@@ -1440,7 +1464,8 @@ function ctPopup(p) {
         class: "ctl pri",
         text: t("ct_calib"),
         onclick: function() {
-            cableDialog(S.ports.indexOf(p), c);
+            var i = ctIdx(p.port);
+            if (i >= 0) cableDialog(i, c);
         }
     }));
     modal(t("ct_f_title", {
@@ -1513,7 +1538,7 @@ function ctCalib(r, l) {
 
 /* What the results mean, one [class, text] per finding: cable faults, the
  * PoE pattern, then the link check. */
-function ctMessages(r, l) {
+function ctMessages(r, l, port) {
     var out = [],
         poe = r.pairs ? ctPoeLike(r) : false;
     if (r.empty) out.push(["", t("ct_m_empty", {
@@ -1543,11 +1568,7 @@ function ctMessages(r, l) {
         s: LC_SAMPLE_MS / 1000
     })]);
     var c = ctCalib(r, l);
-    if (c) out.push(["warn", t("lc_m_len_off", {
-        l: k.len + " m",
-        d: ctDist(c.far),
-        f: c.pct
-    })]);
+    if (c) out.push(["warn", ctLenOff(port, k, c)]);
     return out;
 }
 
@@ -1561,7 +1582,7 @@ function ctRow(p) {
         C = CT_COL;
     r.empty = !!r.pairs && ctEmpty(r, p);
     r.disc = !!r.pairs && !r.empty && ctDisc(r, p);
-    var any = !r.busy && ctMessages(r, l).length > 0;
+    var any = !r.busy && ctMessages(r, l, p.port).length > 0;
     tr.style.cursor = has ? "pointer" : "";
     tr.cells[C.open].textContent = has ? (open ? "▾" : "▸") : "";
     tr.cells[C.name].textContent = p.name || "-";
