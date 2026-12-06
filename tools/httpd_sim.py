@@ -48,6 +48,9 @@ state = {
     "lldp_enabled": False,
     # PoE admin state of the RJ45 ports 1-4; ports 1 and 2 have a powered device
     "poe_admin": {1: True, 2: True, 3: True, 4: True},
+    "poe_cycle": {},
+    "led": {"off": False, "night": None},
+    "cabletest": None,
     "vlans": {
         1: {"active": True, "name": "", "untagged":[3,4,5,6,7,8], "tagged":[], "pvid":[3,4,5,6,7,8]},
         64: {"active": True, "name": "sixtyFour", "untagged": [1], "tagged": [2], "pvid":[1]}
@@ -358,6 +361,8 @@ class Handler(SimpleHTTPRequestHandler):
             "ntp": self._parse_ntp,
             "lag": self._parse_lag,
             "laghash": self._parse_laghash,
+            "led": self._parse_led,
+            "port": self._parse_port,
         }
 
     def remove_vlan(self, id):
@@ -542,10 +547,57 @@ class Handler(SimpleHTTPRequestHandler):
         elif len(pieces) == 2 and pieces[1] == "load":
             for port in admin:
                 admin[port] = True
+            state["poe_cycle"].clear()
             return b"PoE: type 0x3a, ok, all ports on"
+        elif len(pieces) in (4, 5) and pieces[1] == "port" and pieces[3] == "cycle":
+            port, secs = int(pieces[2]), int(pieces[4]) if len(pieces) == 5 else 5
+            if not admin.get(port) and port not in state["poe_cycle"]:
+                return b"PoE is off on this port"
+            admin[port] = False
+            state["poe_cycle"][port] = time.time() + secs
+            return f"PoE off, back on in {secs} s".encode()
+        if len(pieces) >= 3 and pieces[1] in ("port", "global") and pieces[-1] in ("on", "off"):
+            if pieces[1] == "global":
+                state["poe_cycle"].clear()
+            else:
+                state["poe_cycle"].pop(int(pieces[2]), None)
+
+    def _poe_cycle_due(self):
+        for port, until in list(state["poe_cycle"].items()):
+            if time.time() >= until:
+                state["poe_admin"][port] = True
+                del state["poe_cycle"][port]
+
+    def _parse_led(self, pieces):
+        led = state["led"]
+        if len(pieces) == 2 and pieces[1] in ("on", "off"):
+            led["off"] = pieces[1] == "off"
+        elif len(pieces) == 3 and pieces[1:] == ["night", "off"]:
+            led["night"] = None
+        elif len(pieces) == 4 and pieces[1] == "night":
+            led["night"] = (pieces[2].zfill(5), pieces[3].zfill(5))
+        elif len(pieces) == 1:
+            night = "Night off" if not led["night"] else f"Night {led['night'][0]} {led['night'][1]}"
+            return (f"LEDs {'off' if led['off'] else 'on'}\n{night}\n"
+                    f"Now {'dark' if led['off'] else 'lit'}").encode()
+
+    def _parse_port(self, pieces):
+        # only the cable test; port settings are not simulated
+        if len(pieces) >= 3 and pieces[2] == "cabletest":
+            port = int(pieces[1])
+            if len(pieces) == 3:
+                state["cabletest"] = (port, time.time() + 3)
+                return f"Logical Port: {port}\nCable test started".encode()
+            if not state["cabletest"] or state["cabletest"][0] != port:
+                return f"Logical Port: {port}\nNo cable test result".encode()
+            if time.time() < state["cabletest"][1]:
+                return f"Logical Port: {port}\nCable test running".encode()
+            return (f"Logical Port: {port}\nCable test port {port}\nPair A: ok\nPair B: ok\n"
+                    "Pair C: open at 12.5 m\nPair D: short to another pair at 3.0 m").encode()
 
     def _api_poe(self):
         # the shape send_poe() writes: volts and milliamps as integers
+        self._poe_cycle_due()
         drawn = {1: (4, 52, 145), 2: (4, 52, 178)}
         result = []
         for port, admin in sorted(state["poe_admin"].items()):
@@ -553,7 +605,7 @@ class Handler(SimpleHTTPRequestHandler):
             on = admin and port in drawn
             result.append({"port": port, "admin": int(admin), "on": int(on),
                            "class": cls if on else 0, "v": volt if on else 0,
-                           "ma": ma if on else 0})
+                           "ma": ma if on else 0, "cyc": int(port in state["poe_cycle"])})
         return result
 
     def _parse_ntp(self, pieces):
