@@ -1135,6 +1135,14 @@ function ctStamp(d) {
         p2(d.getHours()) + ":" + p2(d.getMinutes());
 }
 
+/* How far apart two pairs may read and still end at the same place: pairs
+ * are twisted at different rates, so their copper differs in length by a few
+ * percent of the run (the cabling standards allow a delay skew of 45 ns per
+ * 100 m, about 9 m). The larger of 2 m and 5% of the distance. */
+function ctSamePlace(a, b) {
+    return Math.abs(a - b) <= Math.max(2, 0.05 * Math.max(a, b));
+}
+
 /* C and D both short within their pair at the same distance, on a port that
  * powered a device over a 10 or 100 Mbit link before the test. A 10/100 PoE
  * device joins the two wires of each spare pair at its power input, which
@@ -1144,7 +1152,7 @@ function ctPoeLike(r) {
     var c = r.pairs.C,
         d = r.pairs.D;
     return !!(r.pd && /^10{1,2}M/.test(r.link || "") && c && d &&
-        c.key === "ct_short" && d.key === "ct_short" && Math.abs(c.m - d.m) <= 2);
+        c.key === "ct_short" && d.key === "ct_short" && ctSamePlace(c.m, d.m));
 }
 
 /* Within this distance the test cannot tell a fault from the switch's own

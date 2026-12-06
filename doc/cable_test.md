@@ -140,4 +140,8 @@ shorts at the same distance on a port that powered a device over a 10 or 100
 Mbit link just before the test: the pattern of a 10/100 PoE device, which is
 still a fault when the cable is longer than that distance or the device does
 not take PoE over those pairs. A gigabit device needs C and D, so on a faster
-link they are a Fault, as they are on a port without PoE.
+link they are a Fault, as they are on a port without PoE. "The same distance" allows
+for pairs reading different lengths, as they are twisted at different rates
+and so hold different lengths of copper: within 2 m, or 5% of the distance
+when that is more (the cabling standards allow pairs to differ by up to 45 ns
+per 100 m, about 9 m).
