@@ -1272,13 +1272,30 @@ function ctBusyPair(r, pair) {
     return (k === "ct_open" || k === "ct_short" || k === "ct_cross") && ctLinkPairs(r).indexOf(pair) >= 0;
 }
 
+/* A pair that carried the link just before the test and reads an impedance
+ * mismatch at the cable's far end: the device's own socket, which does not
+ * look like a cable while it waits for its link. The far end is where the
+ * test found it (ctFarEnd), else another pair's fault; good pairs' distances
+ * are too loose to tell a kink near the end from the device. A mismatch
+ * along the cable stays a fault. */
+function ctDevicePair(r, pair) {
+    var x = r.pairs[pair];
+    if (!x || x.key !== "ct_mismatch" || isNaN(x.m) || ctLinkPairs(r).indexOf(pair) < 0) return false;
+    var far = ctFarEnd(r);
+    if (isNaN(far)) ["A", "B", "C", "D"].forEach(function(p) {
+        var y = r.pairs[p];
+        if (p !== pair && y && y.key !== "ct_ok" && y.key !== "ct_unknown" && !isNaN(y.m) && !(far >= y.m)) far = y.m;
+    });
+    return !isNaN(far) && (x.m >= far || ctSamePlace(x.m, far));
+}
+
 /* Badge class of one pair's result */
 function ctPairCls(r, pair) {
     var k = r.pairs[pair].key;
     if (r.empty || r.disc) return "badge";
     if (k === "ct_ok") return "badge ok";
     if (k === "ct_unknown") return "badge";
-    if (ctBusyPair(r, pair)) return "badge warn";
+    if (ctBusyPair(r, pair) || ctDevicePair(r, pair)) return "badge warn";
     return (pair === "C" || pair === "D") && ctPoeLike(r) ? "badge warn" : "badge bad";
 }
 
@@ -1574,10 +1591,13 @@ function ctMessages(r, l, port) {
     })]);
     else if (r.pairs) {
         var busy = ["A", "B", "C", "D"].filter(function(p) {
-            return ctBusyPair(r, p);
-        });
+                return ctBusyPair(r, p);
+            }),
+            dev = ["A", "B", "C", "D"].filter(function(p) {
+                return ctDevicePair(r, p);
+            });
         ctGroups(r, function(p) {
-            return poe && (p === "C" || p === "D") || busy.indexOf(p) >= 0;
+            return poe && (p === "C" || p === "D") || busy.indexOf(p) >= 0 || dev.indexOf(p) >= 0;
         }).forEach(function(g) {
             out.push([g.key === "ct_unknown" ? "" : "bad", t("ct_m_" + g.key.slice(3), {
                 p: g.pairs,
@@ -1588,6 +1608,18 @@ function ctMessages(r, l, port) {
             p: busy.join(", "),
             l: r.link.replace(/-.*/, "")
         })]);
+        if (dev.length) {
+            var dm = dev.map(function(p) {
+                    return r.pairs[p].m;
+                }),
+                lo = Math.min.apply(null, dm),
+                hi = Math.max.apply(null, dm);
+            out.push(["warn", t("ct_dev_note", {
+                p: dev.join(", "),
+                d: (lo === hi ? lo.toFixed(1) : lo.toFixed(1) + "–" + hi.toFixed(1)) + " m",
+                l: r.link.replace(/-.*/, "")
+            })]);
+        }
         if (poe) out.push(["warn", t("ct_poe_note")]);
     }
     var k = l && l.kv;

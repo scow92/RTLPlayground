@@ -184,7 +184,14 @@ and the device keeps sending link pulses on A or B while the port is silenced
 this works for a result the page loads as well as for one it runs; with older
 firmware, which does not print it, only for a test run from the page. For a
 loaded result, whether PoE powered a device is taken from the port as it is
-now. An impedance mismatch stays a Fault, as a working pair can have one. "The same distance" allows
+now. An impedance mismatch on such a pair is Check too when it is at the
+cable's far end: within the pair allowance below of where the test found the
+far end (a disconnected cable, or C and D at a 10/100 PoE device), else of
+another pair's fault. The device's socket does not look like a cable while it
+waits for its link: a 100M PoE device at about 26 m read A and B as mismatched
+at 26.3 and 26.8 m, next to C and D short at 25.0 and 25.4 m, in two tests
+hours apart. A mismatch partway along the cable, or one with only good pairs
+to compare with (their distances are too loose), stays a Fault. "The same distance" allows
 for pairs reading different lengths, as they are twisted at different rates
 and so hold different lengths of copper: within 2 m, or 5% of the distance
 when that is more (the cabling standards allow pairs to differ by up to 45 ns
