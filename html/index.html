@@ -157,7 +157,7 @@ label.row span.lb{width:110px;flex:none;color:var(--fg2);font-size:13px}
 .badge-text.ok{color:var(--ok)}.badge-text.bad{color:var(--bad)}.badge-text.warn{color:var(--warn)}
 /* Cable diagnostics: a port row, then its detail lines in the same columns;
  * a rule only under the last line of a port */
-#ct-table{table-layout:fixed;min-width:910px}
+#ct-table{table-layout:fixed;min-width:990px}
 .ctl.cab{line-height:1.2;text-align:left;white-space:nowrap}
 .ctl.cab small{display:block;font-size:11px;color:var(--fg2)}
 #ct-table td{border-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -309,7 +309,7 @@ button.danger{background:var(--bad);color:#fff;border-color:transparent}
           <button class="ctl" id="ct-all" data-i18n="ct_all">Test all ports</button>
         </div>
         <div class="scrollx"><table class="t" id="ct-table">
-          <colgroup><col style="width:22px"><col style="width:52px"><col style="width:120px"><col style="width:96px"><col style="width:200px"><col style="width:150px"><col style="width:90px"><col style="width:180px"><col></colgroup>
+          <colgroup><col style="width:22px"><col style="width:52px"><col style="width:120px"><col style="width:96px"><col style="width:200px"><col style="width:150px"><col style="width:90px"><col style="width:180px"><col style="width:80px"></colgroup>
           <thead><tr><th></th><th data-i18n="c_port">Port</th><th data-i18n="c_name">Name</th><th data-i18n="c_link">Link</th><th data-i18n="lc_col">Link check</th><th data-i18n="ct_cable">Cable test</th><th class="num" data-i18n="ct_dist">Distance</th><th class="ct-when" data-i18n="ct_when">Tested</th><th></th></tr></thead>
           <tbody></tbody></table></div>
         <p class="small mut" style="margin-top:8px" data-i18n="ct_note">Check links reads each link's speed, the fastest speed both ends support, and receive errors over 10 s, without interrupting anything. Test measures each wire pair for an open or a short and the distance to it; the link goes down for a few seconds, PoE stays on. Click a port for the details.</p>

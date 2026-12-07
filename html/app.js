@@ -1245,11 +1245,26 @@ function ctDisc(r, p) {
     return ctSamePlace(Math.min.apply(null, m), Math.max.apply(null, m));
 }
 
+/* No link, A and B open and C and D short, all four at the same place beyond
+ * CT_NEAR_M: a whole cable to a device that does not answer, as a 10/100 PoE
+ * device without power reads (it joins C and D at its power input). Shown
+ * grey, not as a fault, with a note saying when it would be one. */
+function ctNoAnswer(r, p) {
+    if (!ctNoLink(r, p)) return false;
+    var m = ["A", "B", "C", "D"].map(function(x) {
+        var y = r.pairs[x];
+        return y && y.key === (x === "A" || x === "B" ? "ct_open" : "ct_short") ? y.m : NaN;
+    });
+    if (m.some(isNaN) || !(Math.min.apply(null, m) > CT_NEAR_M)) return false;
+    return ctSamePlace(Math.min.apply(null, m), Math.max.apply(null, m));
+}
+
 /* Where the cable test found the cable's far end, when it can be told: the
- * opens of a disconnected cable, or C and D joined at a 10/100 PoE device's
- * power input. NaN otherwise. */
+ * opens of a disconnected cable, all four pairs of one ending at a device
+ * that does not answer, or C and D joined at a 10/100 PoE device's power
+ * input. NaN otherwise. */
 function ctFarEnd(r) {
-    var ps = r.disc ? ["A", "B", "C", "D"] : r.pairs && ctPoeLike(r) ? ["C", "D"] : [];
+    var ps = r.disc || r.noans ? ["A", "B", "C", "D"] : r.pairs && ctPoeLike(r) ? ["C", "D"] : [];
     if (!ps.length) return NaN;
     return ps.reduce(function(a, x) {
         return a + r.pairs[x].m;
@@ -1292,7 +1307,7 @@ function ctDevicePair(r, pair) {
 /* Badge class of one pair's result */
 function ctPairCls(r, pair) {
     var k = r.pairs[pair].key;
-    if (r.empty || r.disc) return "badge";
+    if (r.empty || r.disc || r.noans) return "badge";
     if (k === "ct_ok") return "badge ok";
     if (k === "ct_unknown") return "badge";
     if (ctBusyPair(r, pair) || ctDevicePair(r, pair)) return "badge warn";
@@ -1303,6 +1318,7 @@ function ctPairCls(r, pair) {
 function ctVerdict(r) {
     if (r.empty) return ["badge", t("ct_v_empty")];
     if (r.disc) return ["badge", t("ct_v_disc")];
+    if (r.noans) return ["badge", t("ct_v_noans")];
     var cls = ["A", "B", "C", "D"].filter(function(p) {
         return r.pairs[p];
     }).map(function(p) {
@@ -1610,6 +1626,9 @@ function ctMessages(r, l, port) {
     else if (r.disc) out.push(["", t("ct_m_disc", {
         d: ctDist(ctFarEnd(r))
     })]);
+    else if (r.noans) out.push(["", t("ct_m_noans", {
+        d: ctDist(ctFarEnd(r))
+    })]);
     else if (r.pairs) {
         var busy = ["A", "B", "C", "D"].filter(function(p) {
                 return ctBusyPair(r, p);
@@ -1667,6 +1686,7 @@ function ctRow(p) {
         C = CT_COL;
     r.empty = !!r.pairs && ctEmpty(r, p);
     r.disc = !!r.pairs && !r.empty && ctDisc(r, p);
+    r.noans = !!r.pairs && !r.empty && !r.disc && ctNoAnswer(r, p);
     var any = !r.busy && ctMessages(r, l, p.port).length > 0;
     tr.style.cursor = has ? "pointer" : "";
     tr.cells[C.open].textContent = has ? (open ? "▾" : "▸") : "";
@@ -1682,7 +1702,7 @@ function ctRow(p) {
         cc.appendChild(ctTap(ctBadge(v[0], v[1]), p, any));
     }
     var dc = tr.cells[C.dist],
-        near = r.pairs && !r.busy && !r.empty ? (r.disc ? [ctFarEnd(r), false] : ctNearest(r)) : null,
+        near = r.pairs && !r.busy && !r.empty ? (r.disc || r.noans ? [ctFarEnd(r), false] : ctNearest(r)) : null,
         far = near && near[1] && !isNaN(near[0]);
     dc.textContent = r.busy ? "" : near ? ctDist(near[0], near[1]) : "—";
     dc.classList.toggle("mut", !!far);
